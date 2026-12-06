@@ -16,20 +16,16 @@ const CX_AGENTS = {
   'נטלי לוי':       '8286',
   'אושרית עזריה':   '8282',
   'רווית מורדכייב': '8234',
-  'עדן ארבני':      '8271',
   'אריאל אזייב':    '8213',
-  'אבישג בן לולו':  '8291',
 };
 
 const SEYATA_BASE = 'https://syatacrm.co.il/S-TCFreeFit';
 const SEYATA_AGENT_MAP = {
   '1765965703808025': 'נטלי לוי',
-  '1776064811620332': 'עדן ארבני',
   '1767597713200425': 'אושרית עזריה',
   '1777281114324896': 'רווית מורדכייב',
   '1766313896188966': 'אליסיה ברדה',
   '1779188818326557': 'אריאל אזייב',
-  '1781160362213129': 'אבישג בן לולו',
 };
 
 let cx_token = null;
@@ -238,7 +234,7 @@ async function ensureAlarms() {
   // Only create alarms that don't already exist — calling create() on an
   // existing alarm resets its countdown, which can stall periodic sync
   // indefinitely if the service worker wakes for unrelated reasons.
-  const wanted = { seyataSync: 10, cxSync: 10, cxReload: 60, midnightReset: 1 };
+  const wanted = { seyataSync: 10, cxSync: 10, cxReload: 60, midnightReset: 1, selfUpdate: 5 };
   for (const [name, periodInMinutes] of Object.entries(wanted)) {
     const existing = await chrome.alarms.get(name);
     if (!existing) chrome.alarms.create(name, { periodInMinutes });
@@ -318,3 +314,22 @@ async function midnightReset() {
     console.error('[FreeFit] Midnight reset error:', e.message);
   }
 }
+
+// ── עדכון עצמי אוטומטי ──
+// משימה מתוזמנת במחשב (auto-update/setup-auto-update.bat) מושכת את הקבצים העדכניים מ-GitHub.
+// כאן התוסף בודק כל 5 דקות אם ה-manifest.json בדיסק בגרסה חדשה מזו שרצה עכשיו, ואם כן טוען את עצמו מחדש.
+async function checkSelfUpdate() {
+  try {
+    const res = await fetch(chrome.runtime.getURL('manifest.json') + '?t=' + Date.now(), { cache: 'no-store' });
+    const onDisk = (await res.json()).version;
+    const running = chrome.runtime.getManifest().version;
+    if (onDisk && onDisk !== running) {
+      console.log('[AutoUpdate] גרסה חדשה בדיסק', running, '→', onDisk, '— טוען מחדש');
+      await chrome.storage.local.set({ lastSelfUpdate: new Date().toLocaleString('he-IL') + ' · ' + running + ' → ' + onDisk });
+      chrome.runtime.reload();
+    }
+  } catch (e) {
+    console.log('[AutoUpdate] בדיקה נכשלה:', e.message);
+  }
+}
+chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === 'selfUpdate') checkSelfUpdate(); });

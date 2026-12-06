@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Maof Fireberry + 3CX Sync",
-  "version": "1.0",
+  "version": "1.1",
   "description": "מסנכרן מכירות מ-Fireberry ושיחות מ-3CX לדשבורד מעוף מכירות",
   "permissions": [
     "alarms",

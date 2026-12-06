@@ -209,7 +209,7 @@ chrome.webRequest?.onBeforeSendHeaders?.addListener(
 );
 
 async function ensureAlarms() {
-  const wanted = { fireberrySync: 10, cxSync: 10, midnightReset: 1 };
+  const wanted = { fireberrySync: 10, cxSync: 10, midnightReset: 1, selfUpdate: 5 };
   for (const [name, periodInMinutes] of Object.entries(wanted)) {
     const existing = await chrome.alarms.get(name);
     if (!existing) chrome.alarms.create(name, { periodInMinutes });
@@ -242,3 +242,22 @@ async function midnightReset() {
     console.error('[Maof] Midnight reset error:', e.message);
   }
 }
+
+// ── עדכון עצמי אוטומטי ──
+// משימה מתוזמנת במחשב (auto-update/setup-auto-update.bat) מושכת את הקבצים העדכניים מ-GitHub.
+// כאן התוסף בודק כל 5 דקות אם ה-manifest.json בדיסק בגרסה חדשה מזו שרצה עכשיו, ואם כן טוען את עצמו מחדש.
+async function checkSelfUpdate() {
+  try {
+    const res = await fetch(chrome.runtime.getURL('manifest.json') + '?t=' + Date.now(), { cache: 'no-store' });
+    const onDisk = (await res.json()).version;
+    const running = chrome.runtime.getManifest().version;
+    if (onDisk && onDisk !== running) {
+      console.log('[AutoUpdate] גרסה חדשה בדיסק', running, '→', onDisk, '— טוען מחדש');
+      await chrome.storage.local.set({ lastSelfUpdate: new Date().toLocaleString('he-IL') + ' · ' + running + ' → ' + onDisk });
+      chrome.runtime.reload();
+    }
+  } catch (e) {
+    console.log('[AutoUpdate] בדיקה נכשלה:', e.message);
+  }
+}
+chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === 'selfUpdate') checkSelfUpdate(); });

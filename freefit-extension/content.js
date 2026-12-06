@@ -3,21 +3,17 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const SEYATA_BASE = 'https://syatacrm.co.il/S-TCFreeFit';
 const SEYATA_AGENT_MAP = {
   '1765965703808025': 'נטלי לוי',
-  '1776064811620332': 'עדן ארבני',
   '1767597713200425': 'אושרית עזריה',
   '1777281114324896': 'רווית מורדכייב',
   '1766313896188966': 'אליסיה ברדה',
   '1779188818326557': 'אריאל אזייב',
-  '1781160362213129': 'אבישג בן לולו',
 };
 const CX_BASE = 'https://movement.3cx.eu:5001';
 const CX_AGENTS = {
   'נטלי לוי':       '8286',
   'אושרית עזריה':   '8282',
   'רווית מורדכייב': '8234',
-  'עדן ארבני':      '8271',
   'אריאל אזייב':    '8213',
-  'אבישג בן לולו':  '8291',
 };
 
 const isSeyata = location.href.includes('syatacrm.co.il');
