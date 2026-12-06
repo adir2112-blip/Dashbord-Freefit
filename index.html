@@ -10,6 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Heebo:wght@400;500;600;700;800&display=swap">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,7 +24,7 @@
     --text3:     #a8a7a1;
     --border:    rgba(0,0,0,0.08);
     --border2:   rgba(0,0,0,0.14);
-    --blue:      #185FA5;
+    --blue:      #2f6bff;
     --blue-bg:   #EBF3FC;
     --blue-tx:   #0C447C;
     --green:     #1D9E75;
@@ -102,7 +103,7 @@
     background: var(--blue);
     border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(24,95,165,.35);
+    box-shadow: 0 2px 8px rgba(47,107,255,.35);
   }
   .nav-logo svg { width: 18px; height: 18px; }
   .nav-brand-text { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
@@ -164,7 +165,7 @@
   .btn:active { transform: scale(.98); }
   .btn-primary {
     background: var(--blue); color: #fff; border-color: var(--blue);
-    box-shadow: 0 1px 4px rgba(24,95,165,.3);
+    box-shadow: 0 1px 4px rgba(47,107,255,.3);
   }
   .btn-primary:hover { background: var(--blue-tx); border-color: var(--blue-tx); }
 
@@ -180,15 +181,15 @@
 
   .goal-strip {
     display: flex; align-items: center; gap: 14px;
-    background: var(--blue-bg); border: 1px solid rgba(24,95,165,.15);
+    background: var(--blue-bg); border: 1px solid rgba(47,107,255,.15);
     border-radius: var(--radius); padding: .9rem 1.4rem;
     margin-bottom: 1.4rem;
-    box-shadow: 0 1px 4px rgba(24,95,165,.08);
+    box-shadow: 0 1px 4px rgba(47,107,255,.08);
   }
   .goal-strip label { font-size: 13px; font-weight: 600; color: var(--blue-tx); white-space: nowrap; }
   .goal-input {
     width: 80px; padding: 5px 8px; font-size: 15px; font-weight: 700;
-    text-align: center; border: 1px solid rgba(24,95,165,.25);
+    text-align: center; border: 1px solid rgba(47,107,255,.25);
     border-radius: var(--radius-sm); background: var(--bg);
     color: var(--blue-tx);
   }
@@ -217,7 +218,7 @@
   }
   .num-input:focus {
     outline: none; border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(24,95,165,.12);
+    box-shadow: 0 0 0 3px rgba(47,107,255,.12);
   }
   .num-input:hover { border-color: var(--border2); }
   .calc-cell { color: var(--text3); font-size: 12px; font-weight: 600; }
@@ -271,7 +272,7 @@
     border: 1px solid var(--border2); border-radius: var(--radius-sm);
     background: var(--bg); color: var(--text); transition: border-color .15s, box-shadow .15s;
   }
-  .modal-box input[type=text]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,.12); }
+  .modal-box input[type=text]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47,107,255,.12); }
   .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.4rem; }
 
   /* ── DASHBOARD PAGE ── */
@@ -352,7 +353,7 @@
     background-repeat: no-repeat;
     background-position: left 12px center;
   }
-  .stats-select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,.12); }
+  .stats-select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47,107,255,.12); }
 
   /* Download button */
   .dl-btn {
@@ -361,7 +362,7 @@
     cursor: pointer; font-weight: 500; transition: all .15s;
     display: inline-flex; align-items: center; gap: 4px;
   }
-  .dl-btn:hover { background: var(--blue-bg); color: var(--blue-tx); border-color: rgba(24,95,165,.3); }
+  .dl-btn:hover { background: var(--blue-bg); color: var(--blue-tx); border-color: rgba(47,107,255,.3); }
   .dl-btn svg { width: 11px; height: 11px; }
 
   @media (max-width: 768px) {
@@ -381,13 +382,111 @@
 @keyframes photoDance   { from{transform:scale(1) rotate(-3deg)} to{transform:scale(1.05) rotate(3deg)} }
 @keyframes textPulse    { from{transform:scale(1)} to{transform:scale(1.1)} }
 </style>
+<style id="ff-theme-2026">
+/* ═══ עיצוב 2026: תכלת ספורטיבי (שכבת עיצוב בלבד, בלי שינוי לוגיקה) ═══ */
+:root{
+  --bg:#ffffff;--bg2:#f3f8fe;--bg3:#e9f3fd;
+  --text:#141821;--text2:#5b6170;--text3:#7d8494;
+  --border:rgba(47,107,255,.12);--border2:rgba(20,24,33,.16);
+  --blue:#2f6bff;--blue-bg:#e6efff;--blue-tx:#1d47b8;
+  --green:#0f9d63;--green-bg:#e3f7ee;--green-tx:#0a6b43;
+  --amber:#f08a1c;--amber-bg:#fff1e2;--amber-tx:#b4500f;
+  --purple:#6b4df0;--purple-bg:#efebff;--purple-tx:#4a2fc4;
+  --red-bg:#ffecea;--red-tx:#c0281b;
+  --hot:#ff6b2c;--gold:#ffc93c;--sky:#e3f2ff;--sky2:#cfe6fb;--ink:#141821;
+  --radius:16px;--radius-sm:10px;--radius-lg:20px;
+  --shadow-sm:0 1px 2px rgba(20,24,33,.05);
+  --shadow-md:0 6px 18px rgba(47,107,255,.08),0 1px 3px rgba(20,24,33,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#181b22;--bg2:#1f232c;--bg3:#0f1116;
+    --text:#f1f2f5;--text2:#a3aab9;--text3:#7c8394;
+    --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.16);
+    --blue-bg:#14244a;--blue-tx:#9dbaff;
+    --green-bg:#0b2a1e;--green-tx:#5fe0a8;
+    --amber-bg:#33200b;--amber-tx:#ffb067;
+    --purple-bg:#211a45;--purple-tx:#bcaeff;
+    --red-bg:#331512;--red-tx:#ff9b90;
+    --sky:#13283d;--sky2:#0f2133;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow-md:0 6px 18px rgba(0,0,0,.35);
+  }
+}
+body{font-family:Heebo,'Segoe UI',Arial,sans-serif;background:var(--bg3)}
+h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header h1,#tv_total,#tv_close,#tv_calls,#tv_top_name{font-family:Rubik,Heebo,sans-serif}
+.section-label,.kpi-lbl{letter-spacing:0!important;text-transform:none!important}
+.card-title{font-size:16px;font-weight:800}
+.card-sub{font-size:12px}
+.card{border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card:hover{box-shadow:var(--shadow-md)}
+.btn{border-radius:99px}
+.btn-primary{box-shadow:0 2px 8px rgba(47,107,255,.3)}
+.btn-primary:hover{background:#1f55e0;border-color:#1f55e0}
+
+/* ניווט */
+.app-nav{background:#141821;border-bottom:0;box-shadow:0 2px 10px rgba(20,24,33,.18)}
+.nav-brand-text{color:#fff;font-size:17px;font-weight:900}
+.nav-brand-sub{color:#9aa1b1}
+.nav-logo{background:var(--blue);box-shadow:none}
+.nav-tabs{gap:4px;flex-wrap:wrap}
+.nav-tab{color:#c9ccd4;border:0;border-radius:99px;margin:8px 0;padding:8px 15px;font-family:Heebo,sans-serif;font-size:14px}
+.nav-tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-tab.active{background:#fff;color:#141821;font-weight:700;border:0}
+.nav-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nav-right{color:#fff;font:700 14px Rubik,sans-serif}
+.live-dot{width:9px;height:9px;background:#3ee08f;box-shadow:0 0 0 0 rgba(62,224,143,.55);animation:ffPulse 2s infinite}
+@keyframes ffPulse{70%{box-shadow:0 0 0 8px rgba(62,224,143,0)}100%{box-shadow:0 0 0 0 rgba(62,224,143,0)}}
+
+/* מצב TV */
+#page-tv{max-width:1320px;background:linear-gradient(180deg,var(--sky),var(--sky2));border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+#page-tv>div:nth-child(1){border-bottom:3px solid var(--blue)!important}
+#page-tv>div:nth-child(1)>div:first-child>div:first-child{letter-spacing:0!important;text-transform:none!important;font-size:15px!important;color:var(--text2)!important}
+#page-tv>div:nth-child(1)>div:first-child>div:last-child{font:900 clamp(32px,4vw,48px)/1.05 Rubik,Heebo,sans-serif!important;letter-spacing:-.02em!important}
+#page-tv>div:nth-child(2)>div{border-radius:16px!important;box-shadow:none!important;border:1px solid rgba(47,107,255,.18)!important;background:color-mix(in srgb,var(--bg) 85%,transparent)!important}
+#page-tv>div:nth-child(2)>div>div[style*="position:absolute"]{display:none!important}
+#page-tv>div:nth-child(2)>div>div:nth-child(2){letter-spacing:0!important;text-transform:none!important;font-size:14px!important;color:var(--text2)!important}
+#page-tv>div:nth-child(2)>div:nth-child(4){background:var(--hot)!important;border-color:var(--hot)!important}
+#page-tv>div:nth-child(2)>div:nth-child(4) *{color:#fff!important}
+#tv_bar{background:var(--blue)!important}
+#page-tv>div:nth-child(3){border-radius:16px!important;box-shadow:none!important;border:1px solid rgba(47,107,255,.18)!important}
+#page-tv>div:nth-child(3)>div:not([id]){letter-spacing:0!important;text-transform:none!important;font:800 20px Rubik,Heebo,sans-serif!important;color:var(--text)!important}
+.kpi-accent{display:none!important}
+.kpi{border-radius:var(--radius)!important}
+#tv_motivation_banner{background:linear-gradient(120deg,var(--blue),#5a3df5)!important;border-radius:14px!important}
+#tv_agents{display:block!important}
+.tv-lane{display:grid;grid-template-columns:34px minmax(120px,200px) minmax(0,1fr) 100px;align-items:center;gap:14px;padding:10px 0;border-bottom:2px dashed rgba(47,107,255,.22)}
+.tv-lane:last-child{border-bottom:0}
+.tv-pos{font:900 24px Rubik,sans-serif;text-align:center;color:var(--text2)}
+.tv-who b{display:block;font:700 17px Rubik,Heebo,sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-who span{font-size:13px;color:var(--text2);white-space:nowrap}
+.tv-run{position:relative;height:42px;margin-inline-end:24px;border-radius:99px;background:color-mix(in srgb,var(--blue) 10%,var(--bg))}
+.tv-run.has-goal::after{content:"";position:absolute;inset-block:-6px;inset-inline-start:calc(100% - 4px);width:4px;border-radius:2px;background:repeating-linear-gradient(180deg,#fff 0 6px,#141821 6px 12px)}
+.tv-fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:linear-gradient(270deg,#8db8ff,var(--blue));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tv-tok{position:absolute;top:50%;width:42px;height:42px;margin-inline-start:-21px;transform:translateY(-50%);border-radius:50%;background:var(--bg);color:var(--blue);border:3px solid var(--blue);display:grid;place-items:center;font:800 15px Rubik,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.12);transition:inset-inline-start 1s cubic-bezier(.2,.8,.2,1)}
+.tv-lane.first .tv-tok{background:var(--gold);color:#141821;border-color:var(--hot)}
+.tv-lane.first .tv-fill{background:linear-gradient(270deg,#ffb38a,var(--hot))}
+.tv-lane.first .tv-pos{color:var(--hot)}
+.tv-lane.done .tv-fill{background:linear-gradient(270deg,#ffe08a,var(--gold))}
+.tv-res-num{font:800 26px/1 Rubik,sans-serif;color:var(--text);white-space:nowrap}
+.tv-res-sub{font-size:13px;color:var(--text2);white-space:nowrap;margin-top:3px}
+@media (max-width:768px){
+  .nav-tabs{flex-wrap:nowrap;overflow-x:auto}
+  .nav-tab{flex:none;padding:8px 12px}
+  #page-tv>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .tv-lane{grid-template-columns:26px minmax(0,1fr) 76px;grid-template-areas:"p w r" "t t t";row-gap:6px}
+  .tv-pos{grid-area:p}.tv-who{grid-area:w}.tv-res{grid-area:r}.tv-run{grid-area:t;height:34px}
+  .tv-tok{width:34px;height:34px;margin-inline-start:-17px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.tv-fill,.tv-tok{transition:none}.live-dot{animation:none}}
+</style>
+
 </head>
 <body>
 
 <!-- PASSWORD SCREEN -->
-<div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(135deg,#f0efe9 0%,#e8e7e0 100%);display:none;align-items:center;justify-content:center;z-index:9999;direction:rtl;">
+<div id="lockScreen" style="position:fixed;inset:0;background:linear-gradient(180deg,#e3f2ff 0%,#cfe6fb 100%);display:none;align-items:center;justify-content:center;z-index:9999;direction:rtl;">
   <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:20px;padding:2.75rem 2.25rem;width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);">
-    <div style="width:48px;height:48px;background:#185FA5;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+    <div style="width:48px;height:48px;background:#2f6bff;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
     </div>
     <div style="font-size:11px;font-weight:600;color:#a5a49e;letter-spacing:.08em;margin-bottom:4px;">פריפיט מכירות</div>
@@ -396,7 +495,7 @@
       onkeydown="if(event.key==='Enter')checkPw()"
       style="width:100%;padding:10px 14px;font-size:15px;border:1px solid rgba(0,0,0,0.15);border-radius:8px;text-align:center;margin-bottom:10px;background:#fff;color:#1a1a18;" />
     <div id="pwError" style="font-size:12px;color:#E24B4A;margin-bottom:10px;min-height:16px;"></div>
-    <button id="pw_btn" onclick="checkPw()" style="width:100%;padding:10px;background:#185FA5;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">
+    <button id="pw_btn" onclick="checkPw()" style="width:100%;padding:10px;background:#2f6bff;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">
       כניסה
     </button>
   </div>
@@ -569,10 +668,10 @@
 
   <div id="db_kpi_row" style="position:relative;"><div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button onclick="downloadCardImage('db_kpi_row','kpi-יומי')" style="font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;" title="הורד תמונה">&#8595; תמונה</button></div><div class="kpi-row">
     <div class="kpi">
-      <div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi-accent" style="background:#2f6bff"></div>
       <div class="kpi-lbl">סה"כ מכירות היום</div>
       <div class="kpi-num" id="d_total">0</div>
-      <div class="progress-track"><div class="progress-fill" id="d_bar" style="width:0%;background:#185FA5"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="d_bar" style="width:0%;background:#2f6bff"></div></div>
       <div class="kpi-sub" style="margin-top:5px">
         <span id="d_goal_txt">0 מתוך 0</span>
         <span class="pill pill-blue" id="d_pct">0%</span>
@@ -609,7 +708,7 @@
           <div class="card-sub">מכירות לפי קטגוריה</div>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
-          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>לידים</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>לידים</span>
           <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;display:inline-block"></span>חידושים</span>
           <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#7F77DD;display:inline-block"></span>ק"ח</span>
           <button onclick="downloadCardImage('db_bar_card','גרף-נציגים')" style="font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;" title="הורד תמונה">&#8595; תמונה</button>
@@ -697,7 +796,7 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);">
           <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);">
-            <span style="width:8px;height:8px;border-radius:50%;background:#185FA5;flex-shrink:0;display:inline-block;"></span>מכירות מלידים
+            <span style="width:8px;height:8px;border-radius:50%;background:#2f6bff;flex-shrink:0;display:inline-block;"></span>מכירות מלידים
           </div>
           <div style="font-size:15px;font-weight:700;color:var(--text)" id="st_lead_sales2">0</div>
         </div>
@@ -795,7 +894,7 @@
   <div id="stats_content" style="display:none;">
 
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.25rem;">
-      <div class="kpi"><div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi"><div class="kpi-accent" style="background:#2f6bff"></div>
         <div class="kpi-lbl">סה"כ מכירות</div>
         <div class="kpi-num" id="st_kpi_sales">—</div>
         <div class="kpi-sub" id="st_kpi_sales_sub"></div>
@@ -822,7 +921,7 @@
         <div class="card-hd">
           <div><div class="card-title">מגמת מכירות</div><div class="card-sub">לאורך זמן</div></div>
           <div style="display:flex;gap:10px;">
-            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>מכירות</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>מכירות</span>
             <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:24px;height:2px;background:#BA7517;display:inline-block;border-top:2px dashed #BA7517;"></span>ממוצע</span>
           </div>
         </div>
@@ -888,7 +987,7 @@
     <div class="card-hd">
       <div><div class="card-title">מגמת מכירות שבועית</div><div class="card-sub">5 ימי העבודה האחרונים</div></div>
       <div style="display:flex;gap:10px;">
-        <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>מכירות</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>מכירות</span>
         <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:24px;height:2px;background:#BA7517;display:inline-block;border-top:2px dashed #BA7517;"></span>ממוצע</span>
       </div>
     </div>
@@ -919,10 +1018,10 @@
     </div>
   </div>
 
-  <div style="background:var(--blue-bg);border:1px solid rgba(24,95,165,.15);border-radius:var(--radius);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+  <div style="background:var(--blue-bg);border:1px solid rgba(47,107,255,.15);border-radius:var(--radius);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
     <label style="font-size:13px;font-weight:600;color:var(--blue-tx);white-space:nowrap;">יעד חודשי כולל לצוות:</label>
     <input type="number" min="0" id="monthly_goal_input" value="600"
-      style="width:90px;padding:6px 10px;font-size:15px;font-weight:700;text-align:center;border:1px solid rgba(24,95,165,.25);border-radius:8px;background:var(--bg);color:var(--blue-tx);"
+      style="width:90px;padding:6px 10px;font-size:15px;font-weight:700;text-align:center;border:1px solid rgba(47,107,255,.25);border-radius:8px;background:var(--bg);color:var(--blue-tx);"
       onkeydown="if(event.key==='Enter')saveMonthlyGoal()" />
     <button onclick="saveMonthlyGoal()" style="padding:6px 16px;font-size:13px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;">שמור יעד</button>
     <span id="monthly_goal_saved" style="font-size:11px;color:var(--green-tx);opacity:0;transition:opacity .3s;"></span>
@@ -965,10 +1064,10 @@
 
   <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:1.5rem;">
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;box-shadow:var(--shadow-md);">
-      <div style="position:absolute;top:0;right:0;width:5px;height:100%;background:#185FA5;border-radius:0 var(--radius) var(--radius) 0;"></div>
+      <div style="position:absolute;top:0;right:0;width:5px;height:100%;background:#2f6bff;border-radius:0 var(--radius) var(--radius) 0;"></div>
       <div style="font-size:12px;font-weight:700;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;">סה"כ מכירות</div>
       <div style="font-size:52px;font-weight:800;line-height:1;color:var(--text);letter-spacing:-.03em;" id="tv_total">0</div>
-      <div style="margin-top:10px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;"><div id="tv_bar" style="height:6px;border-radius:99px;background:#185FA5;transition:width .6s ease;width:0%"></div></div>
+      <div style="margin-top:10px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;"><div id="tv_bar" style="height:6px;border-radius:99px;background:#2f6bff;transition:width .6s ease;width:0%"></div></div>
       <div style="font-size:12px;color:var(--text3);margin-top:5px;" id="tv_goal_txt">0 מתוך 0</div>
     </div>
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;box-shadow:var(--shadow-md);">
@@ -1015,7 +1114,7 @@
 <div id="page-contest" class="page">
 
   <!-- Header -->
-  <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:var(--radius-lg);padding:2rem 2.5rem;margin-bottom:1.75rem;position:relative;overflow:hidden;">
+  <div style="background:linear-gradient(120deg,#2f6bff 0%,#5a3df5 100%);border-radius:var(--radius-lg);padding:2rem 2.5rem;margin-bottom:1.75rem;position:relative;overflow:hidden;">
     <div style="position:absolute;top:-20px;right:-20px;font-size:120px;opacity:.06;pointer-events:none;">🏆</div>
     <div style="position:absolute;bottom:-30px;left:10px;font-size:80px;opacity:.05;pointer-events:none;">⭐</div>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
@@ -1105,7 +1204,7 @@
 
   <!-- Calc Goals Table -->
   <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);margin-top:1.5rem;">
-    <div style="padding:1rem 1.4rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(24,95,165,.07),transparent);">
+    <div style="padding:1rem 1.4rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(47,107,255,.07),transparent);">
       <span style="font-size:18px;">🎯</span>
       <div>
         <div style="font-size:13px;font-weight:700;color:var(--text);">חישוב יעדי תחרות</div>
@@ -1364,10 +1463,10 @@
 
   <div id="db_kpi_row" style="position:relative;"><div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><button onclick="downloadCardImage('db_kpi_row','kpi-יומי')" style="font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;" title="הורד תמונה">&#8595; תמונה</button></div><div class="kpi-row">
     <div class="kpi">
-      <div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi-accent" style="background:#2f6bff"></div>
       <div class="kpi-lbl">סה"כ מכירות היום</div>
       <div class="kpi-num" id="d_total">0</div>
-      <div class="progress-track"><div class="progress-fill" id="d_bar" style="width:0%;background:#185FA5"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="d_bar" style="width:0%;background:#2f6bff"></div></div>
       <div class="kpi-sub" style="margin-top:5px">
         <span id="d_goal_txt">0 מתוך 0</span>
         <span class="pill pill-blue" id="d_pct">0%</span>
@@ -1404,7 +1503,7 @@
           <div class="card-sub">מכירות לפי קטגוריה</div>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
-          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>לידים</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>לידים</span>
           <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;display:inline-block"></span>חידושים</span>
           <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#7F77DD;display:inline-block"></span>ק"ח</span>
           <button onclick="downloadCardImage('db_bar_card','גרף-נציגים')" style="font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;" title="הורד תמונה">&#8595; תמונה</button>
@@ -1492,7 +1591,7 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);">
           <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);">
-            <span style="width:8px;height:8px;border-radius:50%;background:#185FA5;flex-shrink:0;display:inline-block;"></span>מכירות מלידים
+            <span style="width:8px;height:8px;border-radius:50%;background:#2f6bff;flex-shrink:0;display:inline-block;"></span>מכירות מלידים
           </div>
           <div style="font-size:15px;font-weight:700;color:var(--text)" id="st_lead_sales2">0</div>
         </div>
@@ -1590,7 +1689,7 @@
   <div id="stats_content" style="display:none;">
 
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1.25rem;">
-      <div class="kpi"><div class="kpi-accent" style="background:#185FA5"></div>
+      <div class="kpi"><div class="kpi-accent" style="background:#2f6bff"></div>
         <div class="kpi-lbl">סה"כ מכירות</div>
         <div class="kpi-num" id="st_kpi_sales">—</div>
         <div class="kpi-sub" id="st_kpi_sales_sub"></div>
@@ -1617,7 +1716,7 @@
         <div class="card-hd">
           <div><div class="card-title">מגמת מכירות</div><div class="card-sub">לאורך זמן</div></div>
           <div style="display:flex;gap:10px;">
-            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>מכירות</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>מכירות</span>
             <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:24px;height:2px;background:#BA7517;display:inline-block;border-top:2px dashed #BA7517;"></span>ממוצע</span>
           </div>
         </div>
@@ -1683,7 +1782,7 @@
     <div class="card-hd">
       <div><div class="card-title">מגמת מכירות שבועית</div><div class="card-sub">5 ימי העבודה האחרונים</div></div>
       <div style="display:flex;gap:10px;">
-        <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#185FA5;display:inline-block"></span>מכירות</span>
+        <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:8px;height:8px;border-radius:2px;background:#2f6bff;display:inline-block"></span>מכירות</span>
         <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3)"><span style="width:24px;height:2px;background:#BA7517;display:inline-block;border-top:2px dashed #BA7517;"></span>ממוצע</span>
       </div>
     </div>
@@ -1714,10 +1813,10 @@
     </div>
   </div>
 
-  <div style="background:var(--blue-bg);border:1px solid rgba(24,95,165,.15);border-radius:var(--radius);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+  <div style="background:var(--blue-bg);border:1px solid rgba(47,107,255,.15);border-radius:var(--radius);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
     <label style="font-size:13px;font-weight:600;color:var(--blue-tx);white-space:nowrap;">יעד חודשי כולל לצוות:</label>
     <input type="number" min="0" id="monthly_goal_input" value="600"
-      style="width:90px;padding:6px 10px;font-size:15px;font-weight:700;text-align:center;border:1px solid rgba(24,95,165,.25);border-radius:8px;background:var(--bg);color:var(--blue-tx);"
+      style="width:90px;padding:6px 10px;font-size:15px;font-weight:700;text-align:center;border:1px solid rgba(47,107,255,.25);border-radius:8px;background:var(--bg);color:var(--blue-tx);"
       onkeydown="if(event.key==='Enter')saveMonthlyGoal()" />
     <button onclick="saveMonthlyGoal()" style="padding:6px 16px;font-size:13px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;">שמור יעד</button>
     <span id="monthly_goal_saved" style="font-size:11px;color:var(--green-tx);opacity:0;transition:opacity .3s;"></span>
@@ -1760,10 +1859,10 @@
 
   <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:1.5rem;">
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;box-shadow:var(--shadow-md);">
-      <div style="position:absolute;top:0;right:0;width:5px;height:100%;background:#185FA5;border-radius:0 var(--radius) var(--radius) 0;"></div>
+      <div style="position:absolute;top:0;right:0;width:5px;height:100%;background:#2f6bff;border-radius:0 var(--radius) var(--radius) 0;"></div>
       <div style="font-size:12px;font-weight:700;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;">סה"כ מכירות</div>
       <div style="font-size:52px;font-weight:800;line-height:1;color:var(--text);letter-spacing:-.03em;" id="tv_total">0</div>
-      <div style="margin-top:10px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;"><div id="tv_bar" style="height:6px;border-radius:99px;background:#185FA5;transition:width .6s ease;width:0%"></div></div>
+      <div style="margin-top:10px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;"><div id="tv_bar" style="height:6px;border-radius:99px;background:#2f6bff;transition:width .6s ease;width:0%"></div></div>
       <div style="font-size:12px;color:var(--text3);margin-top:5px;" id="tv_goal_txt">0 מתוך 0</div>
     </div>
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;box-shadow:var(--shadow-md);">
@@ -1810,7 +1909,7 @@
 <div id="page-contest" class="page">
 
   <!-- Header -->
-  <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:var(--radius-lg);padding:2rem 2.5rem;margin-bottom:1.75rem;position:relative;overflow:hidden;">
+  <div style="background:linear-gradient(120deg,#2f6bff 0%,#5a3df5 100%);border-radius:var(--radius-lg);padding:2rem 2.5rem;margin-bottom:1.75rem;position:relative;overflow:hidden;">
     <div style="position:absolute;top:-20px;right:-20px;font-size:120px;opacity:.06;pointer-events:none;">🏆</div>
     <div style="position:absolute;bottom:-30px;left:10px;font-size:80px;opacity:.05;pointer-events:none;">⭐</div>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
@@ -1900,7 +1999,7 @@
 
   <!-- Calc Goals Table -->
   <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);margin-top:1.5rem;">
-    <div style="padding:1rem 1.4rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(24,95,165,.07),transparent);">
+    <div style="padding:1rem 1.4rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(47,107,255,.07),transparent);">
       <span style="font-size:18px;">🎯</span>
       <div>
         <div style="font-size:13px;font-weight:700;color:var(--text);">חישוב יעדי תחרות</div>
@@ -2254,7 +2353,7 @@ function updateDashboard() {
   const dailyLeads = parseFloat(document.getElementById('dailyLeads').value) || 0;
   const closeRate  = dailyLeads > 0 ? ((sLeads/dailyLeads)*100).toFixed(1)+'%' : '—';
 
-  const barColor = pct >= 100 ? '#1D9E75' : pct >= 70 ? '#185FA5' : '#BA7517';
+  const barColor = pct >= 100 ? '#1D9E75' : pct >= 70 ? '#2f6bff' : '#BA7517';
   const pillCls  = pct >= 100 ? 'pill-green' : pct >= 70 ? 'pill-blue' : 'pill-amber';
 
   document.getElementById('d_total').textContent   = sTotal;
@@ -2325,7 +2424,7 @@ function updateCharts(sorted, sLeads, sRenew, sHmo, sTotal) {
     barInst = new Chart(document.getElementById('barC'), {
       type: 'bar',
       data: { labels: names, datasets: [
-        {label:'לידים',   data:agents.map(a=>gv(a.id,'leads')), backgroundColor:'#185FA5', borderRadius:3, barPercentage:.6},
+        {label:'לידים',   data:agents.map(a=>gv(a.id,'leads')), backgroundColor:'#2f6bff', borderRadius:3, barPercentage:.6},
         {label:'חידושים', data:agents.map(a=>gv(a.id,'renew')), backgroundColor:'#1D9E75', borderRadius:3, barPercentage:.6},
         {label:'ק"ח',    data:agents.map(a=>gv(a.id,'hmo')),   backgroundColor:'#7F77DD', borderRadius:3, barPercentage:.6},
       ]},
@@ -2341,7 +2440,7 @@ function updateCharts(sorted, sLeads, sRenew, sHmo, sTotal) {
   }
 
   const donutData   = [sLeads, sRenew, sHmo];
-  const donutColors = ['#185FA5','#1D9E75','#7F77DD'];
+  const donutColors = ['#2f6bff','#1D9E75','#7F77DD'];
   const emptyC      = isDark() ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)';
   const hasData     = sTotal > 0;
 
@@ -2359,7 +2458,7 @@ function updateCharts(sorted, sLeads, sRenew, sHmo, sTotal) {
 
   const leg = document.getElementById('donut_legend');
   leg.innerHTML = '';
-  [{l:'לידים',c:'#185FA5',v:sLeads},{l:'חידושים',c:'#1D9E75',v:sRenew},{l:'קופות חולים',c:'#7F77DD',v:sHmo}].forEach(item => {
+  [{l:'לידים',c:'#2f6bff',v:sLeads},{l:'חידושים',c:'#1D9E75',v:sRenew},{l:'קופות חולים',c:'#7F77DD',v:sHmo}].forEach(item => {
     const p = sTotal > 0 ? Math.round(item.v/sTotal*100)+'%' : '0%';
     leg.innerHTML += `<div class="leg-item"><div class="leg-left"><span class="leg-dot" style="background:${item.c}"></span>${item.l}</div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:var(--text3)">${p}</span><span class="leg-val">${item.v}</span></div></div>`;
   });
@@ -2392,7 +2491,7 @@ function updateCharts(sorted, sLeads, sRenew, sHmo, sTotal) {
 
     const personalGoal = gv(a.id,'goal');
     const goalPct = personalGoal > 0 ? Math.min(Math.round(a.total/personalGoal*100),100) : null;
-    const goalColor = goalPct===null?'var(--text3)':goalPct>=100?'#3B6D11':goalPct>=70?'#185FA5':'#BA7517';
+    const goalColor = goalPct===null?'var(--text3)':goalPct>=100?'#3B6D11':goalPct>=70?'#2f6bff':'#BA7517';
     const goalCell = personalGoal > 0
       ? `<div style="font-size:10px;color:var(--text3);margin-bottom:2px;">יעד: <strong style="color:var(--text);">${personalGoal}</strong></div>
          <div style="font-size:12px;font-weight:700;color:${goalColor};">${goalPct}%</div>
@@ -2874,8 +2973,8 @@ async function loadStats() {
     stTrendInst = new Chart(document.getElementById('st_trend_chart'), {
       type: 'line',
       data: { labels, datasets: [
-        { label:'מכירות', data:salesData, borderColor:'#185FA5', backgroundColor:'rgba(24,95,165,.08)',
-          fill:true, tension:.35, pointRadius:5, pointBackgroundColor:'#185FA5', borderWidth:2.5, pointStyle:'circle', spanGaps:false },
+        { label:'מכירות', data:salesData, borderColor:'#2f6bff', backgroundColor:'rgba(47,107,255,.08)',
+          fill:true, tension:.35, pointRadius:5, pointBackgroundColor:'#2f6bff', borderWidth:2.5, pointStyle:'circle', spanGaps:false },
         { label:'ממוצע', data:[], borderColor:'transparent', pointRadius:0, borderWidth:0 }
       ]},
       options: { responsive:true, maintainAspectRatio:false,
@@ -2884,7 +2983,7 @@ async function loadStats() {
           tooltip:{rtl:true, callbacks:{title:ctx=>ctx[0].label, label:ctx=>ctx.dataset.label+': '+ctx.parsed.y}},
           datalabels:{
             display: ctx => ctx.datasetIndex === 0,
-            color: '#185FA5',
+            color: '#2f6bff',
             anchor: 'end',
             align: 'top',
             offset: 4,
@@ -2923,7 +3022,7 @@ async function loadStats() {
 
     // Donut
     const dData   = [sumLeads, sumRenew, sumHmo];
-    const dColors = ['#185FA5','#1D9E75','#7F77DD'];
+    const dColors = ['#2f6bff','#1D9E75','#7F77DD'];
     const emptyC  = isDk ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)';
     const hasD    = sumSales > 0;
     if (stDonutInst) { stDonutInst.destroy(); stDonutInst = null; }
@@ -2934,7 +3033,7 @@ async function loadStats() {
     });
     const leg = document.getElementById('st_donut_legend');
     leg.innerHTML = '';
-    [{l:'לידים',c:'#185FA5',v:sumLeads},{l:'חידושים',c:'#1D9E75',v:sumRenew},{l:'קופות חולים',c:'#7F77DD',v:sumHmo}].forEach(item=>{
+    [{l:'לידים',c:'#2f6bff',v:sumLeads},{l:'חידושים',c:'#1D9E75',v:sumRenew},{l:'קופות חולים',c:'#7F77DD',v:sumHmo}].forEach(item=>{
       const p = sumSales > 0 ? Math.round(item.v/sumSales*100)+'%' : '0%';
       leg.innerHTML += `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><div style="display:flex;align-items:center;gap:7px;color:var(--text2);"><span style="width:9px;height:9px;border-radius:2px;background:${item.c};display:inline-block;"></span>${item.l}</div><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:11px;color:var(--text3);">${p}</span><span style="font-weight:600;color:var(--text);">${item.v}</span></div></div>`;
     });
@@ -3095,7 +3194,7 @@ async function loadWeekly() {
       +'<div style="font-size:10px;font-weight:700;color:'+(isToday?'var(--blue)':'var(--text3)')+';letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px;">'+dayNames[i]+(isToday?' · היום':'')+'</div>'
       +'<div style="font-size:30px;font-weight:800;color:var(--text);letter-spacing:-.03em;line-height:1;">'+dta.total+'</div>'
       +'<div style="margin-top:3px;">'+diffHtml+'</div>'
-      +'<div style="height:3px;background:var(--bg3);border-radius:99px;margin-top:8px;overflow:hidden;"><div style="height:3px;background:'+(isToday?'#185FA5':'#1D9E75')+';border-radius:99px;width:'+Math.round(dta.total/Math.max(...totals,1)*100)+'%;"></div></div>'
+      +'<div style="height:3px;background:var(--bg3);border-radius:99px;margin-top:8px;overflow:hidden;"><div style="height:3px;background:'+(isToday?'#2f6bff':'#1D9E75')+';border-radius:99px;width:'+Math.round(dta.total/Math.max(...totals,1)*100)+'%;"></div></div>'
       +'<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--text3);"><span>'+dta.calls+' שיחות</span><span>'+cr+' סגירה</span></div>'
       +'</div>';
   });
@@ -3107,7 +3206,7 @@ async function loadWeekly() {
   weeklyChartInst = new Chart(document.getElementById('weekly_chart'),{
     type:'bar',
     data:{labels:dayNames,datasets:[
-      {label:'מכירות',data:totals,backgroundColor:days.map(d=>d===todayStr?'#185FA5':'rgba(24,95,165,.35)'),borderRadius:6,borderSkipped:false},
+      {label:'מכירות',data:totals,backgroundColor:days.map(d=>d===todayStr?'#2f6bff':'rgba(47,107,255,.35)'),borderRadius:6,borderSkipped:false},
       {type:'line',label:'ממוצע',data:days.map(()=>parseFloat(avg.toFixed(1))),borderColor:'#BA7517',borderDash:[5,4],borderWidth:2,pointRadius:0,fill:false}
     ]},
     options:{responsive:true,maintainAspectRatio:false,
@@ -3116,7 +3215,7 @@ async function loadWeekly() {
         tooltip:{rtl:true},
         datalabels:{
           display: ctx => ctx.datasetIndex === 0,
-          color: ctx => days[ctx.dataIndex]===todayStr ? '#fff' : '#185FA5',
+          color: ctx => days[ctx.dataIndex]===todayStr ? '#fff' : '#2f6bff',
           anchor:'end',
           align:'top',
           offset: 2,
@@ -3186,11 +3285,11 @@ async function renderGoals() {
   const daysLeft    = Math.max(totalWorkDays-workDays,1);
   const dailyNeed   = Math.ceil(remaining/daysLeft);
   const avgDaily    = workDays>0 ? (totalSales/workDays).toFixed(1) : 0;
-  const barColor    = pct>=100?'#3B6D11':pct>=70?'#185FA5':'#BA7517';
+  const barColor    = pct>=100?'#3B6D11':pct>=70?'#2f6bff':'#BA7517';
   const pillCls     = pct>=100?'pill-green':pct>=70?'pill-blue':'pill-amber';
 
   document.getElementById('goals_kpi_row').innerHTML = `
-    <div class="kpi"><div class="kpi-accent" style="background:#185FA5"></div>
+    <div class="kpi"><div class="kpi-accent" style="background:#2f6bff"></div>
       <div class="kpi-lbl">מכירות החודש</div>
       <div class="kpi-num">${totalSales}</div>
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div>
@@ -3227,7 +3326,7 @@ async function renderGoals() {
     data:{
       labels:agentTotals.map(a=>a.name.split(' ')[0]),
       datasets:[
-        {label:'הושג',data:agentTotals.map(a=>a.total),backgroundColor:'#185FA5',borderRadius:4,barPercentage:.6},
+        {label:'הושג',data:agentTotals.map(a=>a.total),backgroundColor:'#2f6bff',borderRadius:4,barPercentage:.6},
         {label:'יעד',data:agentTotals.map(a=>a.personalGoal),backgroundColor:isDk?'rgba(255,255,255,.1)':'rgba(0,0,0,.07)',borderRadius:4,barPercentage:.6}
       ]
     },
@@ -3241,7 +3340,7 @@ async function renderGoals() {
     const agPct = a.personalGoal>0?Math.min(Math.round(a.total/a.personalGoal*100),100):0;
     const agRemain = Math.max(a.personalGoal-a.total,0);
     const agNeed = Math.ceil(agRemain/daysLeft);
-    const col = agPct>=100?'#3B6D11':agPct>=70?'#185FA5':'#BA7517';
+    const col = agPct>=100?'#3B6D11':agPct>=70?'#2f6bff':'#BA7517';
     const avBg = ['#E6F1FB','#E1F5EE','#EEEDFE','#FAEEDA','#FAECE7'][i%5];
     const avTx = ['#0C447C','#085041','#3C3489','#633806','#712B13'][i%5];
     paceList.innerHTML += `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
@@ -3299,7 +3398,7 @@ function updateTV() {
   const sTotal=sLeads+sRenew+sHmo;
   const goal=parseInt(document.getElementById('goalInput').value)||30;
   const pct=goal>0?Math.min(Math.round(sTotal/goal*100),100):0;
-  const barColor=pct>=100?'#3B6D11':pct>=70?'#185FA5':'#BA7517';
+  const barColor=pct>=100?'#3B6D11':pct>=70?'#2f6bff':'#BA7517';
   const avgCph=cphCnt>0?(cphSum/cphCnt).toFixed(1):'—';
   const dailyLeads=parseFloat(document.getElementById('dailyLeads').value)||0;
   const closeRate=dailyLeads>0?((sLeads/dailyLeads)*100).toFixed(1)+'%':'—';
@@ -3326,38 +3425,22 @@ function updateTV() {
   if(!tvAgents)return;
   tvAgents.innerHTML='';
   const maxT=Math.max(...sorted.map(a=>a.total),1);
-  const AVBG=['#E6F1FB','#E1F5EE','#EEEDFE','#FAEEDA','#FAECE7'];
-  const AVTX=['#0C447C','#085041','#3C3489','#633806','#712B13'];
   sorted.forEach((a,i)=>{
-    const pBar=Math.round(a.total/maxT*100);
-    const avBg=AVBG[i%AVBG.length], avTx=AVTX[i%AVTX.length];
     const isTop=i===0&&a.total>0;
     const personalGoal=gv(a.id,'goal');
-    const goalPct=personalGoal>0?Math.min(Math.round(a.total/personalGoal*100),100):null;
-    const goalColor=goalPct===null?avTx:goalPct>=100?'#3B6D11':goalPct>=70?'#185FA5':'#BA7517';
-    const goalSection=personalGoal>0
-      ?`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px;margin-bottom:3px;">
-          <div style="font-size:11px;color:var(--text3);">יעד יומי: <strong style="color:var(--text);">${personalGoal}</strong></div>
-          <div style="font-size:12px;font-weight:700;color:${goalColor};">${goalPct}%</div>
-        </div>
-        <div style="height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;">
-          <div style="height:5px;width:${goalPct}%;background:${goalColor};border-radius:99px;transition:width .5s ease;"></div>
-        </div>`
-      :`<div style="height:5px;background:var(--bg3);border-radius:99px;margin-top:10px;overflow:hidden;">
-          <div style="height:5px;width:${pBar}%;background:${avTx};border-radius:99px;"></div>
-        </div>`;
-    tvAgents.innerHTML+=`<div style="background:var(--bg2);border:1px solid ${isTop?'var(--amber)':'var(--border)'};border-radius:var(--radius);padding:1rem;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
-        <div style="width:38px;height:38px;border-radius:50%;background:${avBg};color:${avTx};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;">${a.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
-        <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isTop?'🥇 ':''}${a.name.split(' ')[0]}</div></div>
-        <div style="font-size:28px;font-weight:800;color:${isTop?'var(--amber-tx)':'var(--blue)'};">${a.total}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:5px 8px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);">
-        <span style="font-size:13px;">📞</span>
-        <span style="font-size:12px;color:var(--text2);">שיחות יוצאות:</span>
-        <span style="font-size:14px;font-weight:700;color:var(--text);">${gv(a.id,'calls')}</span>
-      </div>
-      ${goalSection}
+    const goalPct=personalGoal>0?Math.round(a.total/personalGoal*100):null;
+    const fillPct=goalPct!==null?Math.min(goalPct,100):Math.round(a.total/maxT*100);
+    const calls=gv(a.id,'calls');
+    const ini=a.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+    const cls='tv-lane'+(isTop?' first':'')+(goalPct!==null&&goalPct>=100?' done':'');
+    const res=personalGoal>0
+      ?`<div class="tv-res-num">${a.total}/${personalGoal}</div><div class="tv-res-sub">${goalPct}% מהיעד</div>`
+      :`<div class="tv-res-num">${a.total}</div><div class="tv-res-sub">מכירות</div>`;
+    tvAgents.innerHTML+=`<div class="${cls}">
+      <div class="tv-pos">${i+1}</div>
+      <div class="tv-who"><b>${a.name}</b><span>${calls} שיחות יוצאות</span></div>
+      <div class="tv-run${personalGoal>0?' has-goal':''}"><div class="tv-fill" style="width:${fillPct}%"></div><div class="tv-tok" style="inset-inline-start:max(20px, calc(${fillPct}% - 2px))">${ini}</div></div>
+      <div class="tv-res">${res}</div>
     </div>`;
   });
 }
@@ -3548,8 +3631,8 @@ function renderContestRows() {
     const pctDaily = agDailyGoal > 0 ? Math.min(Math.round(daily / agDailyGoal * 100), 999) : 0;
     const pctCumul = agTotalGoal > 0 ? Math.min(Math.round(cumul / agTotalGoal * 100), 999) : 0;
 
-    const colDaily = pctDaily >= 100 ? '#3B6D11' : pctDaily >= 70 ? '#185FA5' : '#BA7517';
-    const colCumul = pctCumul >= 100 ? '#3B6D11' : pctCumul >= 70 ? '#185FA5' : '#BA7517';
+    const colDaily = pctDaily >= 100 ? '#3B6D11' : pctDaily >= 70 ? '#2f6bff' : '#BA7517';
+    const colCumul = pctCumul >= 100 ? '#3B6D11' : pctCumul >= 70 ? '#2f6bff' : '#BA7517';
     const isTop = i === 0 && cumul > 0;
     const rowBg = isTop ? 'background:rgba(186,117,23,.07);' : i % 2 === 1 ? 'background:var(--bg2);' : '';
     const avBg = CONTEST_AVBG[i % CONTEST_AVBG.length];
@@ -3622,8 +3705,8 @@ function renderContestRows() {
     <td style="padding:10px;text-align:center;font-size:16px;font-weight:800;color:var(--blue);">${sumCumul}</td>
     <td style="padding:10px;text-align:center;font-size:13px;font-weight:700;color:var(--text3);">${sumDailyGoal||'—'}</td>
     <td style="padding:10px;text-align:center;font-size:13px;font-weight:700;color:var(--text3);">${sumTotalGoal||'—'}</td>
-    <td style="padding:10px;text-align:center;font-size:14px;font-weight:800;color:${sumPctD>=100?'#3B6D11':sumPctD>=70?'#185FA5':'#BA7517'};">${sumDailyGoal>0?sumPctD+'%':'—'}</td>
-    <td style="padding:10px 14px;text-align:center;font-size:14px;font-weight:800;color:${sumPctC>=100?'#3B6D11':sumPctC>=70?'#185FA5':'#BA7517'};">${sumTotalGoal>0?sumPctC+'%':'—'}</td>
+    <td style="padding:10px;text-align:center;font-size:14px;font-weight:800;color:${sumPctD>=100?'#3B6D11':sumPctD>=70?'#2f6bff':'#BA7517'};">${sumDailyGoal>0?sumPctD+'%':'—'}</td>
+    <td style="padding:10px 14px;text-align:center;font-size:14px;font-weight:800;color:${sumPctC>=100?'#3B6D11':sumPctC>=70?'#2f6bff':'#BA7517'};">${sumTotalGoal>0?sumPctC+'%':'—'}</td>
     <td></td>
   </tr>`;
 }
@@ -3637,7 +3720,7 @@ function renderLeaderboard() {
   sorted.slice(0,5).forEach((a, i) => {
     const cumul = parseFloat(a.cumulative) || 0;
     const pct = totalGoal > 0 ? Math.min(Math.round(cumul/totalGoal*100),100) : 0;
-    const col = pct>=100?'#3B6D11':pct>=70?'#185FA5':'#BA7517';
+    const col = pct>=100?'#3B6D11':pct>=70?'#2f6bff':'#BA7517';
     const borderTop = i===0?'3px solid #BA7517':i===1?'3px solid #9a9992':i===2?'3px solid #993C1D':'1px solid var(--border)';
     const avBg = CONTEST_AVBG[i%CONTEST_AVBG.length];
     const avTx = CONTEST_AVTX[i%CONTEST_AVTX.length];
@@ -3695,8 +3778,8 @@ function updateContestSummary() {
 
   const sumPctD = sumDailyGoal > 0 ? Math.min(Math.round(sumDaily / sumDailyGoal * 100), 999) : 0;
   const sumPctC = sumTotalGoal > 0 ? Math.min(Math.round(sumCumul / sumTotalGoal * 100), 999) : 0;
-  const colD = sumPctD>=100?'#3B6D11':sumPctD>=70?'#185FA5':'#BA7517';
-  const colC = sumPctC>=100?'#3B6D11':sumPctC>=70?'#185FA5':'#BA7517';
+  const colD = sumPctD>=100?'#3B6D11':sumPctD>=70?'#2f6bff':'#BA7517';
+  const colC = sumPctC>=100?'#3B6D11':sumPctC>=70?'#2f6bff':'#BA7517';
 
   tfoot.innerHTML = `<tr style="background:var(--bg2);border-top:2px solid var(--border2);">
     <td colspan="2" style="padding:10px 14px;font-size:13px;font-weight:700;color:var(--text);">
@@ -3722,8 +3805,8 @@ function updateContestPcts(a) {
   const tgGoal = parseFloat(a.totalGoal)  || 0;
   const pctD = dyGoal > 0 ? Math.min(Math.round(daily / dyGoal * 100), 999) : 0;
   const pctC = tgGoal > 0 ? Math.min(Math.round(cumul / tgGoal * 100), 999) : 0;
-  const colD = pctD>=100?'#3B6D11':pctD>=70?'#185FA5':'#BA7517';
-  const colC = pctC>=100?'#3B6D11':pctC>=70?'#185FA5':'#BA7517';
+  const colD = pctD>=100?'#3B6D11':pctD>=70?'#2f6bff':'#BA7517';
+  const colC = pctC>=100?'#3B6D11':pctC>=70?'#2f6bff':'#BA7517';
   const pdEl = document.getElementById('cpd_'+a.id);
   const pcEl = document.getElementById('cpc_'+a.id);
   if (pdEl) pdEl.innerHTML = `<div style="font-size:13px;font-weight:800;color:${colD};">${dyGoal>0?pctD+'%':'—'}</div><div style="height:4px;background:var(--bg3);border-radius:99px;margin-top:3px;width:48px;margin-inline:auto;overflow:hidden;"><div style="height:4px;width:${Math.min(pctD,100)}%;background:${colD};border-radius:99px;"></div></div>`;
