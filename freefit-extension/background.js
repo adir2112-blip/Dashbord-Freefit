@@ -349,6 +349,7 @@ const LEADS_FILTER = {
   typeField: '1764836480580709',
   excludedTypes: ['1764836496628453'],            // חידוש מנוי
 };
+const CLOSED_FILTER = { subStatus: 15, newSaleType: '1764836490286893' };   // נמכר + סוג מכירה "מנוי חדש"
 const INS_FIELDS = {
   type: '1763884615410954',   // שם חברה (חבר / בהצדעה / חבר מביא חבר / חברה ...)
   club: '1788852255909448',   // חברה\מועדון צרכנות (B.G / amigo ...)
@@ -366,11 +367,13 @@ async function seyataJson(query) {
 async function syncIncomingLeads() {
   try {
     const now = new Date();
-    const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);   // from the 1st of last month
+    // Only the current month is written. A month is "locked" once it ends: its last sync
+    // (last working day) stays as the month-end snapshot, like the Seyata cards showed then.
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
     const ymd = d => localDateStr(d).replace(/-/g, '');
     const range = 'sr_CreationDate.gte=' + ymd(from) + '&sr_CreationDate.lte=' + ymd(now);
 
-    const all = await seyataJson(range + '&_limit=10000');
+    const all = await seyataJson(range + '&_limit=20000');
     const F = LEADS_FILTER;
     const base = all.filter(r =>
       r.sr_LeadStatus == F.leadStatus &&
@@ -381,7 +384,7 @@ async function syncIncomingLeads() {
 
     const excluded = new Set();
     const dyn = async (olt, value) => {
-      const q = range + '&$custom$whereDynamic=' + encodeURIComponent(JSON.stringify({ piOlt: olt, piValue: value })) + '&_select=sr_ID&_limit=10000';
+      const q = range + '&$custom$whereDynamic=' + encodeURIComponent(JSON.stringify({ piOlt: olt, piValue: value })) + '&_select=sr_ID&_limit=20000';
       (await seyataJson(q)).forEach(r => excluded.add(String(r.sr_ID)));
     };
     for (const c of F.excludedCompanies) await dyn(F.companyField, c);
@@ -389,13 +392,23 @@ async function syncIncomingLeads() {
 
     const leads = base.filter(r => !excluded.has(String(r.sr_ID)));
 
+    // Closed = Seyata card "לידים החודש שנסגרו": created in range, sub-status נמכר (15),
+    // sale type מנוי חדש. Its filters differ from the leads card on purpose (Adir's 65% calc).
+    const newSale = new Set();
+    (await seyataJson(range + '&$custom$whereDynamic=' + encodeURIComponent(JSON.stringify({ piOlt: F.typeField, piValue: [CLOSED_FILTER.newSaleType] })) + '&_select=sr_ID&_limit=20000'))
+      .forEach(r => newSale.add(String(r.sr_ID)));
+    const closedRecs = all.filter(r => +r.sr_SubStatusReason === CLOSED_FILTER.subStatus && newSale.has(String(r.sr_ID)));
+    const leadIds = new Set(leads.map(r => String(r.sr_ID)));
+    const closedIds = new Set(closedRecs.map(r => String(r.sr_ID)));
+    const recs = leads.concat(closedRecs.filter(r => !leadIds.has(String(r.sr_ID))));
+
     // Extra dimensions for the insights page (order-line fields + lookup names)
     const get = async path => {
       const res = await fetch(SEYATA_BASE + '/api/' + path, { credentials: 'include' });
       if (!res.ok) throw new Error('Seyata ' + res.status);
       return JSON.parse((await res.text()).replace(/:(\d{16,})/g, ':"$1"'));
     };
-    const minId = leads.reduce((m, r) => Math.min(m, +r.sr_ID), Infinity);
+    const minId = recs.reduce((m, r) => Math.min(m, +r.sr_ID), Infinity);
     const olValues = async (olt) => {
       const map = {};
       if (!isFinite(minId)) return map;
@@ -416,31 +429,32 @@ async function syncIncomingLeads() {
     const byDay = {};
     const emptyIns = () => ({ type: {}, club: {}, prov: {}, st: {}, ref: {}, hour: {}, plan: {}, open: {}, list: [] });
     for (let d = new Date(from); d <= now; d.setDate(d.getDate() + 1)) byDay[localDateStr(d)] = { leads: 0, closed: 0, by_agent: {}, ins: emptyIns() };
-    const lc = (obj, k, sold) => { const o = obj[k] || (obj[k] = { l: 0, c: 0 }); o.l++; if (sold) o.c++; };
+    const lc = (obj, k, inL, inC) => { const o = obj[k] || (obj[k] = { l: 0, c: 0 }); if (inL) o.l++; if (inC) o.c++; };
     const inc = (obj, k) => { obj[k] = (obj[k] || 0) + 1; };
-    leads.forEach(r => {
+    recs.forEach(r => {
       const c = String(r.sr_CreationDate);
       const key = c.slice(0, 4) + '-' + c.slice(4, 6) + '-' + c.slice(6, 8);
       const day = byDay[key];
       if (!day) return;
       const id = String(r.sr_ID);
       const st = +r.sr_StatusReason;
-      const sold = st === 2;
-      day.leads++;
-      if (sold) day.closed++;
+      const inL = leadIds.has(id), inC = closedIds.has(id);
+      if (inL) day.leads++;
+      if (inC) day.closed++;
       const agent = SEYATA_AGENT_MAP[String(r.sr_sub_Treatment)] || 'אחר';
-      lc(day.by_agent, agent, sold);
+      lc(day.by_agent, agent, inL, inC);
       const I = day.ins;
-      lc(I.type, typeOf[id] || 'לא צוין', sold);
-      lc(I.club, clubOf[id] || 'לא צוין', sold);
-      lc(I.prov, provName[r.sr_LeadProvider] || 'אחר', sold);
-      lc(I.hour, String(parseInt(String(r.sr_CreationTime || '0').padStart(6, '0').slice(0, 2), 10)), sold);
-      inc(I.st, stName[st] || String(st));
-      if (st === 5) inc(I.ref, subName[+r.sr_SubStatusReason] || 'ללא סיבה');
-      if (sold && planOf[id]) inc(I.plan, planOf[id]);
-      if (!sold && st !== 5) inc(I.open, agent);
-      // Lead list for the dashboard's compare popup (no names/phones — request id only)
-      I.list.push({ i: +r.sr_ID, t: String(r.sr_CreationTime || '').padStart(6, '0').slice(0, 4), a: agent, y: typeOf[id] || '', k: clubOf[id] || '', s: stName[st] || String(st), r: st === 5 ? (subName[+r.sr_SubStatusReason] || '') : '' });
+      lc(I.type, typeOf[id] || 'לא צוין', inL, inC);
+      lc(I.club, clubOf[id] || 'לא צוין', inL, inC);
+      lc(I.prov, provName[r.sr_LeadProvider] || (r.sr_Lead ? 'אחר' : 'פנייה ידנית'), inL, inC);
+      lc(I.hour, String(parseInt(String(r.sr_CreationTime || '0').padStart(6, '0').slice(0, 2), 10)), inL, inC);
+      if (inL) inc(I.st, stName[st] || String(st));
+      if (inL && st === 5) inc(I.ref, subName[+r.sr_SubStatusReason] || 'ללא סיבה');
+      if (inC && planOf[id]) inc(I.plan, planOf[id]);
+      if (inL && !inC && st !== 5 && st !== 2) inc(I.open, agent);
+      // Lead list for the dashboard's compare popup (no names/phones — request id only).
+      // c=1: counted as closed; x=1: closed but not part of the leads count.
+      I.list.push({ i: +r.sr_ID, t: String(r.sr_CreationTime || '').padStart(6, '0').slice(0, 4), a: agent, y: typeOf[id] || '', k: clubOf[id] || '', s: stName[st] || String(st), r: st === 5 ? (subName[+r.sr_SubStatusReason] || '') : '', c: inC ? 1 : 0, x: inL ? 0 : 1 });
     });
 
     const rows = Object.entries(byDay).map(([date, v]) => ({ date, leads: v.leads, closed: v.closed, by_agent: v.by_agent, ins: v.ins, updated_at: new Date().toISOString() }));

@@ -1187,11 +1187,11 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
       <div class="ld-sub">לידים שנכנסו לסייטה ואחוז שנסגרו מהם · מתעדכן אוטומטית <span class="ld-upd"></span></div>
     </div>
     <div class="ld-toggle">
-      <button class="ld-mbtn active" data-m="0" onclick="loadLeadsPage(0)">החודש</button>
-      <button class="ld-mbtn" data-m="-1" onclick="loadLeadsPage(-1)">חודש קודם</button>
+
     </div>
   </div>
   <div class="ld-kpis"></div>
+  <div class="ld-lock-note" style="display:none;background:#fff7e6;border:1px solid #fde1a8;color:#8a5a00;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px"></div>
   <div class="ld-hint">👆 לחיצה על כרטיס, על יום בגרף, על נציגה או על סוג ליד פותחת את רשימת הלידים להשוואה מול סייטה</div>
   <div class="card ld-chart-card">
     <div class="ld-chart-head"><div class="card-title">לידים שנכנסו לפי יום</div>
@@ -2023,11 +2023,11 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
       <div class="ld-sub">לידים שנכנסו לסייטה ואחוז שנסגרו מהם · מתעדכן אוטומטית <span class="ld-upd"></span></div>
     </div>
     <div class="ld-toggle">
-      <button class="ld-mbtn active" data-m="0" onclick="loadLeadsPage(0)">החודש</button>
-      <button class="ld-mbtn" data-m="-1" onclick="loadLeadsPage(-1)">חודש קודם</button>
+
     </div>
   </div>
   <div class="ld-kpis"></div>
+  <div class="ld-lock-note" style="display:none;background:#fff7e6;border:1px solid #fde1a8;color:#8a5a00;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px"></div>
   <div class="ld-hint">👆 לחיצה על כרטיס, על יום בגרף, על נציגה או על סוג ליד פותחת את רשימת הלידים להשוואה מול סייטה</div>
   <div class="card ld-chart-card">
     <div class="ld-chart-head"><div class="card-title">לידים שנכנסו לפי יום</div>
@@ -3600,17 +3600,24 @@ function updateTV() {
 
 /* ── LEADS & CLOSE RATE (data: daily_incoming_leads, synced from Seyata by the extension) ── */
 let _ldChart = null, _ldRows = null;
+const LD_FIRST_LOCKED = '2026-12';   // from this month on, each month is frozen at month end
 function ldPct(c, l) { return l > 0 ? Math.round(c / l * 1000) / 10 : null; }
 function ldFmt(p) { return p === null ? '—' : p.toFixed(1).replace(/\.0$/, '') + '%'; }
 function ldSum(rows, a, b) { const r = rows.filter(x => x.date >= a && x.date <= b); return { l: r.reduce((s, x) => s + x.leads, 0), c: r.reduce((s, x) => s + x.closed, 0) }; }
+function ldMonthDate(o) { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + o, 1); }
+function ldMonthName(o) { return ldMonthDate(o).toLocaleDateString('he-IL', { month: 'long' }); }
+function ldMonthBtn(o) { const d = ldMonthDate(o); return ldMonthName(o) + ' (' + (d.getMonth() + 1) + ')' + (o === 0 ? ' · החודש' : ''); }
+function ldMonthLabel(o) { const d = ldMonthDate(o); return o === 0 ? 'החודש' : ldMonthName(o) + ' ' + d.getFullYear(); }
 function ldShift(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 async function loadLeadsPage(monthOffset) {
   monthOffset = monthOffset || 0;
-  document.querySelectorAll('.ld-mbtn').forEach(b => b.classList.toggle('active', +b.dataset.m === monthOffset));
+  document.querySelectorAll('#page-leads .ld-toggle').forEach(t => {
+    t.innerHTML = [0, -1, -2, -3].map(o => `<button class="ld-mbtn${o === monthOffset ? ' active' : ''}" data-m="${o}" onclick="loadLeadsPage(${o})">${ldMonthBtn(o)}</button>`).join('');
+  });
   const page = document.getElementById('page-leads');
   try {
     const now = new Date();
-    const since = localDateStr(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+    const since = localDateStr(new Date(now.getFullYear(), now.getMonth() - 4, 1));
     _ldRows = await supaFetch('daily_incoming_leads?select=date,leads,closed,by_agent,ins,updated_at&date=gte.' + since + '&order=date');
   } catch (e) {
     page.querySelector('.ld-kpis').innerHTML = '<div class="ld-kpi">שגיאה בטעינת נתוני הלידים</div>';
@@ -3632,6 +3639,15 @@ async function loadLeadsPage(monthOffset) {
     { lbl: 'אחוז סגירה השבוע', a: localDateStr(wkStart), b: today, cur: ldSum(rows, localDateStr(wkStart), today), prev: ldSum(rows, localDateStr(ldShift(wkStart, -7)), localDateStr(ldShift(now, -7))), vs: 'מאותה תקופה בשבוע שעבר' },
     { lbl: 'אחוז סגירה החודש', a: localDateStr(mStart), b: today, cur: ldSum(rows, localDateStr(mStart), today), prev: ldSum(rows, localDateStr(pmStart), localDateStr(pmSameDay)), vs: 'מאותה תקופה בחודש שעבר', main: true },
   ];
+  if (monthOffset !== 0) {
+    const ps = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1), pe = new Date(ps.getFullYear(), ps.getMonth() + 1, 0);
+    const a = localDateStr(ps), b = localDateStr(pe), s = ldSum(rows, a, b);
+    const mName = ps.toLocaleDateString('he-IL', { month: 'long' });
+    P.length = 0;
+    P.push({ lbl: 'לידים שהגיעו ב' + mName, a, b, cur: s, prev: { l: 0, c: 0 }, num: s.l, sub: 'סה"כ לידים שהגיעו בחודש' });
+    P.push({ lbl: 'נסגרו ב' + mName, a, b, cur: s, prev: { l: 0, c: 0 }, num: s.c, sub: 'לידים שהגיעו בחודש ונסגרו' });
+    P.push({ lbl: 'אחוז סגירה ב' + mName, a, b, cur: s, prev: { l: 0, c: 0 }, main: true });
+  }
   page.querySelector('.ld-kpis').innerHTML = P.map(p => {
     const cp = ldPct(p.cur.c, p.cur.l), pp = ldPct(p.prev.c, p.prev.l);
     let delta = '';
@@ -3639,7 +3655,7 @@ async function loadLeadsPage(monthOffset) {
       const d = Math.round((cp - pp) * 10) / 10;
       delta = `<div class="ld-kpi-delta ${d >= 0 ? 'ld-up' : 'ld-down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} נק' ${p.vs}</div>`;
     }
-    return `<div class="ld-kpi ld-click${p.main ? ' main' : ''}" onclick="ldListRange('${p.a}','${p.b}','לידים — ${p.lbl.replace('אחוז סגירה ', '')}')"><div class="ld-kpi-lbl">${p.lbl}</div><div class="ld-kpi-num">${ldFmt(cp)}</div><div class="ld-kpi-sub">${p.cur.c} נסגרו מתוך ${p.cur.l} לידים</div>${delta}</div>`;
+    return `<div class="ld-kpi ld-click${p.main ? ' main' : ''}" onclick="ldListRange('${p.a}','${p.b}','לידים — ${p.lbl.replace('אחוז סגירה ', '').replace('לידים שהגיעו ', '').replace('נסגרו ', '')}')"><div class="ld-kpi-lbl">${p.lbl}</div><div class="ld-kpi-num">${p.num !== undefined ? p.num : ldFmt(cp)}</div><div class="ld-kpi-sub">${p.sub || (p.cur.c + ' נסגרו מתוך ' + p.cur.l + ' לידים')}</div>${delta}</div>`;
   }).join('');
 
   // Chart for the chosen month
@@ -3682,12 +3698,18 @@ async function loadLeadsPage(monthOffset) {
     },
   });
 
+  // Months before the first locked month were recalculated from Seyata's current state (24.12.2026)
+  const ldNote = page.querySelector('.ld-lock-note');
+  const mKey = localDateStr(ms).slice(0, 7);
+  ldNote.style.display = mKey < LD_FIRST_LOCKED ? 'block' : 'none';
+  ldNote.textContent = '⚠️ ' + ldMonthName(monthOffset) + ' חושב לפי המצב בסייטה ב-24.12 ולא בסוף החודש, לכן האחוז גבוה ממה שהיה בפועל (לידים שעברו אחר כך ל"מבוטל בעקבות רשומה חדשה" יצאו מהספירה). מדצמבר כל חודש ננעל בסופו.';
+
   // Per-agent close rate for the chosen month
   const ag = {};
   days.forEach(d => { const ba = byDate[d] && byDate[d].by_agent; if (!ba) return; for (const [n, v] of Object.entries(ba)) { ag[n] = ag[n] || { l: 0, c: 0 }; ag[n].l += v.l; ag[n].c += v.c; } });
   const agList = Object.entries(ag).filter(([n]) => n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || b.c - a.c);
   const other = ag['אחר'];
-  page.querySelector('.ld-agents-sub').textContent = '· ' + (monthOffset === 0 ? 'החודש' : 'חודש קודם') + ', מתוך הלידים שקיבלה כל נציגה';
+  page.querySelector('.ld-agents-sub').textContent = '· ' + (ldMonthLabel(monthOffset)) + ', מתוך הלידים שקיבלה כל נציגה';
   page.querySelector('.ld-agents').innerHTML = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
     agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}')"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
     (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים')" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
@@ -3704,7 +3726,7 @@ async function loadLeadsPage(monthOffset) {
   const tot = { l: L.reduce((a, b) => a + b, 0), c: C.reduce((a, b) => a + b, 0) };
   page.querySelector('.ld-weeks').innerHTML = '<table><thead><tr><th>שבוע</th><th>לידים שנכנסו</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
     weeks.map(w => { const p = ldPct(w.c, w.l); return `<tr><td>${short(w.from)} – ${short(w.to)}</td><td>${w.l}</td><td>${w.c}</td><td><span class="ld-pct">${ldFmt(p)}</span><div class="ld-bar"><b style="width:${p || 0}%"></b></div></td></tr>`; }).join('') +
-    `<tr style="font-weight:800"><td>סה"כ ${monthOffset === 0 ? 'החודש' : 'חודש קודם'}</td><td>${tot.l}</td><td>${tot.c}</td><td>${ldFmt(ldPct(tot.c, tot.l))}</td></tr></tbody></table>`;
+    `<tr style="font-weight:800"><td>סה"כ ${ldMonthLabel(monthOffset)}</td><td>${tot.l}</td><td>${tot.c}</td><td>${ldFmt(ldPct(tot.c, tot.l))}</td></tr></tbody></table>`;
   ldRenderInsights(page, days, byDate, monthOffset, ag);
 }
 
@@ -3746,8 +3768,8 @@ function ldCountRows(obj, unit, limit) {
 }
 function ldRenderInsights(page, days, byDate, monthOffset, agentAgg) {
   const has = days.some(d => byDate[d] && byDate[d].ins && byDate[d].ins.type);
-  const period = monthOffset === 0 ? 'החודש' : 'בחודש הקודם';
-  page.querySelector('.ld-ins-sub').textContent = '· ' + (monthOffset === 0 ? 'החודש' : 'חודש קודם');
+  const period = monthOffset === 0 ? 'החודש' : 'ב' + ldMonthName(monthOffset);
+  page.querySelector('.ld-ins-sub').textContent = '· ' + ldMonthLabel(monthOffset);
   const box = page.querySelector('.ld-insights');
   if (!has) { box.innerHTML = '<div class="ld-note">התובנות יופיעו אחרי הסנכרון הבא מסייטה</div>'; return; }
   const type = ldAgg(days, byDate, 'type'), club = ldAgg(days, byDate, 'club'), prov = ldAgg(days, byDate, 'prov');
@@ -3829,7 +3851,7 @@ function ldShowList(title, items) {
   if (!m) {
     m = document.createElement('div'); m.id = 'ldListModal'; m.className = 'ld-modal';
     m.innerHTML = '<div class="ld-modal-box"><div class="ld-modal-head"><div><div class="ld-modal-title"></div><div class="ld-modal-sub"></div></div><button class="ld-x" onclick="ldCloseList()">✕</button></div>' +
-      '<div class="ld-modal-tools"><div class="ld-toggle"><button class="ld-mbtn" data-f="all" onclick="ldListSet(\'all\')">הכל</button><button class="ld-mbtn" data-f="sold" onclick="ldListSet(\'sold\')">נמכרו</button><button class="ld-mbtn" data-f="open" onclick="ldListSet(\'open\')">לא נמכרו</button></div>' +
+      '<div class="ld-modal-tools"><div class="ld-toggle"><button class="ld-mbtn" data-f="all" onclick="ldListSet(\'all\')">הכל</button><button class="ld-mbtn" data-f="sold" onclick="ldListSet(\'sold\')">נסגרו</button><button class="ld-mbtn" data-f="open" onclick="ldListSet(\'open\')">לא נסגרו</button></div>' +
       '<button class="ld-copy" onclick="ldCopyIds()">📋 העתק מספרי פנייה</button></div><div class="ld-modal-body"></div></div>';
     m.addEventListener('click', e => { if (e.target === m) ldCloseList(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') ldCloseList(); });
@@ -3840,17 +3862,18 @@ function ldShowList(title, items) {
   ldListRender();
 }
 function ldListSet(f) { _ldListFilter = f; ldListRender(); }
-function ldListShown() { return _ldListItems.filter(x => _ldListFilter === 'all' || (_ldListFilter === 'sold' ? x.s === 'נמכר' : x.s !== 'נמכר')); }
+function ldIsC(x) { return x.c !== undefined ? !!x.c : x.s === 'נמכר'; }
+function ldListShown() { return _ldListItems.filter(x => _ldListFilter === 'all' || (_ldListFilter === 'sold' ? ldIsC(x) : !ldIsC(x) && !x.x)); }
 function ldListRender() {
   const m = document.getElementById('ldListModal'); if (!m) return;
   m.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('active', b.dataset.f === _ldListFilter));
-  const sold = _ldListItems.filter(x => x.s === 'נמכר').length;
-  m.querySelector('.ld-modal-sub').textContent = `${_ldListItems.length} לידים · ${sold} נמכרו · ${ldFmt(ldPct(sold, _ldListItems.length))} סגירה`;
+  const sold = _ldListItems.filter(ldIsC).length, nL = _ldListItems.filter(x => !x.x).length, extra = _ldListItems.filter(x => x.x).length;
+  m.querySelector('.ld-modal-sub').textContent = `${nL} לידים שהגיעו · ${sold} נסגרו · ${ldFmt(ldPct(sold, nL))} סגירה` + (extra ? ` · ${extra} מהנסגרו לא נספרים בלידים (כמו בסייטה)` : '');
   const rows = ldListShown();
   const dd = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
   const tt = t => t && t.length >= 4 ? t.slice(0, 2) + ':' + t.slice(2, 4) : '';
   m.querySelector('.ld-modal-body').innerHTML = rows.length ? '<table><thead><tr><th>#</th><th>מס\' פנייה</th><th>נכנס</th><th>נציגה</th><th>סוג ליד</th><th>מועדון</th><th>סטטוס</th></tr></thead><tbody>' +
-    rows.map((x, i) => `<tr><td class="ld-n">${i + 1}</td><td><a href="https://syatacrm.co.il/SCRM/TcFreeFit/RequestsList?pRequestId=${x.i}" target="_blank" rel="noopener">${x.i}</a></td><td>${dd(x.d)} ${tt(x.t)}</td><td>${ldEsc(x.a)}</td><td>${ldEsc(x.y || '—')}</td><td>${ldEsc(x.k || '—')}</td><td><span class="ld-st ${x.s === 'נמכר' ? 'ok' : x.s === 'סירוב' ? 'no' : ''}">${ldEsc(x.s)}</span>${x.r ? `<div class="ld-n">${ldEsc(x.r)}</div>` : ''}</td></tr>`).join('') +
+    rows.map((x, i) => `<tr><td class="ld-n">${i + 1}</td><td><a href="https://syatacrm.co.il/SCRM/TcFreeFit/RequestsList?pRequestId=${x.i}" target="_blank" rel="noopener">${x.i}</a></td><td>${dd(x.d)} ${tt(x.t)}</td><td>${ldEsc(x.a)}</td><td>${ldEsc(x.y || '—')}</td><td>${ldEsc(x.k || '—')}</td><td><span class="ld-st ${ldIsC(x) ? 'ok' : x.s === 'סירוב' ? 'no' : ''}">${ldEsc(x.s)}</span>${x.r ? `<div class="ld-n">${ldEsc(x.r)}</div>` : ''}${x.x ? '<div class="ld-n">נסגר · לא בכרטיס הלידים</div>' : ''}</td></tr>`).join('') +
     '</tbody></table>' : '<div class="ld-note" style="padding:20px">אין לידים להצגה. אם זו תקופה ישנה, הרשימה תופיע אחרי הסנכרון הבא מסייטה.</div>';
 }
 function ldCopyIds() {
@@ -4717,7 +4740,12 @@ function showAgentPhoto(agentName, type) {
     animation:photoFadeIn .4s ease;
   `;
   popup.innerHTML = `
-    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;">
+      <button onclick="closeAgentPhoto()" title="סגור והשתק" aria-label="סגור והשתק" style="
+        position:absolute;top:-14px;right:-14px;z-index:2;pointer-events:auto;cursor:pointer;
+        width:40px;height:40px;border-radius:50%;border:3px solid #fff;
+        background:#111827;color:#fff;font-size:18px;font-weight:800;line-height:1;
+        box-shadow:0 4px 14px rgba(0,0,0,.45);">✕</button>
       <img src="${photo}" style="
         width:220px;height:280px;object-fit:cover;object-position:top;
         border-radius:20px;border:4px solid ${isDance ? '#FFD700' : '#fff'};
@@ -4741,6 +4769,16 @@ function showAgentPhoto(agentName, type) {
 
   if (isDance) _milestonePopupTimer = timer;
   else _salePopupTimer = timer;
+}
+
+// X on the photo popup: close it now and stop the milestone music
+function closeAgentPhoto() {
+  clearTimeout(_salePopupTimer);
+  clearTimeout(_milestonePopupTimer);
+  const p = document.getElementById('agent_photo_popup');
+  if (p) p.remove();
+  const audio = document.getElementById('milestone_audio');
+  if (audio) { audio.pause(); audio.currentTime = 0; }
 }
 
 /* ── AGENTS FROM SUPABASE ── */
