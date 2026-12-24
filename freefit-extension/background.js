@@ -253,7 +253,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'seyataSync') {
     // Runs directly from background — no open Seyata tab required
     const ok = await syncSalesFromBackground();
-    syncIncomingLeads();
+    maybeSyncIncomingLeads();
     if (!ok) {
       // Fallback: if a Seyata tab happens to be open, sync via content script
       const tabs = await chrome.tabs.query({ url: 'https://syatacrm.co.il/*' });
@@ -455,4 +455,14 @@ async function syncIncomingLeads() {
     console.warn('[FreeFit] Incoming leads sync failed:', e.message);
   }
 }
-syncIncomingLeads();
+// Leads sync runs only Sun–Thu 09:00–18:59, at most once an hour (to keep Supabase traffic low)
+async function maybeSyncIncomingLeads() {
+  const now = new Date();
+  const day = now.getDay(), hour = now.getHours();
+  if (day > 4 || hour < 9 || hour > 18) return;
+  const { leadsLastSync = 0 } = await chrome.storage.local.get('leadsLastSync');
+  if (Date.now() - leadsLastSync < 55 * 60 * 1000) return;
+  await chrome.storage.local.set({ leadsLastSync: Date.now() });
+  syncIncomingLeads();
+}
+maybeSyncIncomingLeads();
