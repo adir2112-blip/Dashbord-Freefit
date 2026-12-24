@@ -253,6 +253,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'seyataSync') {
     // Runs directly from background — no open Seyata tab required
     const ok = await syncSalesFromBackground();
+    syncIncomingLeads();
     if (!ok) {
       // Fallback: if a Seyata tab happens to be open, sync via content script
       const tabs = await chrome.tabs.query({ url: 'https://syatacrm.co.il/*' });
@@ -335,3 +336,123 @@ async function checkSelfUpdate() {
   }
 }
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === 'selfUpdate') checkSelfUpdate(); });
+
+// ── Incoming leads per day (same filters as the Seyata board card
+//    "סה"כ לידים שהגיעו החודש"). If that card's filters change, update here. ──
+const LEADS_FILTER = {
+  leadStatus: 1,                                  // נקלט תקין
+  statusReasons: [1, 2, 4, 5, 6, 7],              // אין מענה, נמכר, המשך טיפול, סירוב, קשר ראשוני, הצעת מחיר
+  excludedSubStatus: [36, 43, 17, 38, 32, 35, 34, 45, 48],
+  excludedProvider: 'db1f3164-28ef-4f87-a4a2-bfcd5ce64d14',   // גלסיקס לקוח נטש
+  companyField: '1763884615410954',
+  excludedCompanies: ['כללית אקטיב', 'מאוחדת', 'לאומית FIT', 'רכישת מנוי פרטי לאחר מנוי חברה', 'שיקומי', 'SHIKOMI'],
+  typeField: '1764836480580709',
+  excludedTypes: ['1764836496628453'],            // חידוש מנוי
+};
+const INS_FIELDS = {
+  type: '1763884615410954',   // שם חברה (חבר / בהצדעה / חבר מביא חבר / חברה ...)
+  club: '1788852255909448',   // חברה\מועדון צרכנות (B.G / amigo ...)
+  plan: '1763884601427610',   // שם מסלול שהוצע ללקוח
+};
+
+async function seyataJson(query) {
+  const res = await fetch(SEYATA_BASE + '/api/mn_Service_Requests?' + query, { credentials: 'include' });
+  if (!res.ok) throw new Error('Seyata ' + res.status);
+  const data = JSON.parse((await res.text()).replace(/:(\d{16,})/g, ':"$1"'));
+  if (!Array.isArray(data)) throw new Error('Seyata: bad response');
+  return data;
+}
+
+async function syncIncomingLeads() {
+  try {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);   // from the 1st of last month
+    const ymd = d => localDateStr(d).replace(/-/g, '');
+    const range = 'sr_CreationDate.gte=' + ymd(from) + '&sr_CreationDate.lte=' + ymd(now);
+
+    const all = await seyataJson(range + '&_limit=10000');
+    const F = LEADS_FILTER;
+    const base = all.filter(r =>
+      r.sr_LeadStatus == F.leadStatus &&
+      F.statusReasons.includes(+r.sr_StatusReason) &&
+      r.sr_sub_Treatment != null && String(r.sr_sub_Treatment) !== '0' &&
+      !F.excludedSubStatus.includes(+r.sr_SubStatusReason) &&
+      r.sr_LeadProvider !== F.excludedProvider);
+
+    const excluded = new Set();
+    const dyn = async (olt, value) => {
+      const q = range + '&$custom$whereDynamic=' + encodeURIComponent(JSON.stringify({ piOlt: olt, piValue: value })) + '&_select=sr_ID&_limit=10000';
+      (await seyataJson(q)).forEach(r => excluded.add(String(r.sr_ID)));
+    };
+    for (const c of F.excludedCompanies) await dyn(F.companyField, c);
+    await dyn(F.typeField, F.excludedTypes);
+
+    const leads = base.filter(r => !excluded.has(String(r.sr_ID)));
+
+    // Extra dimensions for the insights page (order-line fields + lookup names)
+    const get = async path => {
+      const res = await fetch(SEYATA_BASE + '/api/' + path, { credentials: 'include' });
+      if (!res.ok) throw new Error('Seyata ' + res.status);
+      return JSON.parse((await res.text()).replace(/:(\d{16,})/g, ':"$1"'));
+    };
+    const minId = leads.reduce((m, r) => Math.min(m, +r.sr_ID), Infinity);
+    const olValues = async (olt) => {
+      const map = {};
+      if (!isFinite(minId)) return map;
+      const names = {};
+      (await get('ft_Product_File?pf_oltID=' + olt)).forEach(p => { names[p.pf_ID] = p.pf_ProductDescription; });
+      (await get('ft_Order_Lines?ol_oltID=' + olt + '&ol_requestID.gte=' + minId + '&_limit=50000'))
+        .forEach(o => { const v = names[o.ol_pfDescOrFreeText] || String(o.ol_pfDescOrFreeText || '').trim(); if (v) map[String(o.ol_requestID)] = v; });
+      return map;
+    };
+    const typeOf = await olValues(INS_FIELDS.type);
+    const clubOf = await olValues(INS_FIELDS.club);
+    const planOf = await olValues(INS_FIELDS.plan);
+    const stName = {}, subName = {}, provName = {};
+    (await get('status_reasons_management?_limit=200')).forEach(x => { stName[x.srm_reason_code] = String(x.srm_reason).trim(); });
+    (await get('sub_status_reasons_management?_limit=500')).forEach(x => { subName[x.ssrm_reason_code] = String(x.ssrm_reason).trim(); });
+    (await get('lead_providers?_limit=100')).forEach(x => { provName[x.id] = String(x.ml_Name).trim(); });
+
+    const byDay = {};
+    const emptyIns = () => ({ type: {}, club: {}, prov: {}, st: {}, ref: {}, hour: {}, plan: {}, open: {}, list: [] });
+    for (let d = new Date(from); d <= now; d.setDate(d.getDate() + 1)) byDay[localDateStr(d)] = { leads: 0, closed: 0, by_agent: {}, ins: emptyIns() };
+    const lc = (obj, k, sold) => { const o = obj[k] || (obj[k] = { l: 0, c: 0 }); o.l++; if (sold) o.c++; };
+    const inc = (obj, k) => { obj[k] = (obj[k] || 0) + 1; };
+    leads.forEach(r => {
+      const c = String(r.sr_CreationDate);
+      const key = c.slice(0, 4) + '-' + c.slice(4, 6) + '-' + c.slice(6, 8);
+      const day = byDay[key];
+      if (!day) return;
+      const id = String(r.sr_ID);
+      const st = +r.sr_StatusReason;
+      const sold = st === 2;
+      day.leads++;
+      if (sold) day.closed++;
+      const agent = SEYATA_AGENT_MAP[String(r.sr_sub_Treatment)] || 'אחר';
+      lc(day.by_agent, agent, sold);
+      const I = day.ins;
+      lc(I.type, typeOf[id] || 'לא צוין', sold);
+      lc(I.club, clubOf[id] || 'לא צוין', sold);
+      lc(I.prov, provName[r.sr_LeadProvider] || 'אחר', sold);
+      lc(I.hour, String(parseInt(String(r.sr_CreationTime || '0').padStart(6, '0').slice(0, 2), 10)), sold);
+      inc(I.st, stName[st] || String(st));
+      if (st === 5) inc(I.ref, subName[+r.sr_SubStatusReason] || 'ללא סיבה');
+      if (sold && planOf[id]) inc(I.plan, planOf[id]);
+      if (!sold && st !== 5) inc(I.open, agent);
+      // Lead list for the dashboard's compare popup (no names/phones — request id only)
+      I.list.push({ i: +r.sr_ID, t: String(r.sr_CreationTime || '').padStart(6, '0').slice(0, 4), a: agent, y: typeOf[id] || '', k: clubOf[id] || '', s: stName[st] || String(st), r: st === 5 ? (subName[+r.sr_SubStatusReason] || '') : '' });
+    });
+
+    const rows = Object.entries(byDay).map(([date, v]) => ({ date, leads: v.leads, closed: v.closed, by_agent: v.by_agent, ins: v.ins, updated_at: new Date().toISOString() }));
+    const up = await fetch(SUPABASE_URL + '/rest/v1/daily_incoming_leads?on_conflict=date', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(rows),
+    });
+    if (!up.ok) throw new Error('Supabase ' + up.status);
+    console.log('[FreeFit] Incoming leads synced:', rows.length, 'days');
+  } catch (e) {
+    console.warn('[FreeFit] Incoming leads sync failed:', e.message);
+  }
+}
+syncIncomingLeads();

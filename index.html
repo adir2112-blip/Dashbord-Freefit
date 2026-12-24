@@ -480,6 +480,74 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
 @media (prefers-reduced-motion:reduce){.tv-fill,.tv-tok{transition:none}.live-dot{animation:none}}
 </style>
 
+<style id="ff-leads">
+#page-leads{padding:1.5rem;max-width:1320px;margin:0 auto}
+.ld-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ld-title{font:900 28px/1.1 Rubik,Heebo,sans-serif;margin:0;color:var(--text)}
+.ld-sub{font-size:13px;color:var(--text2);margin-top:6px}
+.ld-toggle{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:4px}
+.ld-mbtn{border:0;background:transparent;border-radius:99px;padding:7px 16px;font:600 13px Heebo,sans-serif;color:var(--text2);cursor:pointer}
+.ld-mbtn.active{background:var(--blue);color:#fff}
+.ld-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.ld-kpi{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.ld-kpi.main{background:linear-gradient(120deg,#2f6bff,#5a3df5);border:0;color:#fff}
+.ld-kpi-lbl{font-size:14px;font-weight:600;color:var(--text2)}
+.ld-kpi.main .ld-kpi-lbl,.ld-kpi.main .ld-kpi-sub{color:rgba(255,255,255,.85)}
+.ld-kpi-num{font:900 46px/1.05 Rubik,sans-serif;margin:6px 0 4px;color:var(--text)}
+.ld-kpi.main .ld-kpi-num{color:#fff}
+.ld-kpi-sub{font-size:13px;color:var(--text2)}
+.ld-kpi-delta{font-size:12px;font-weight:700;margin-top:6px}
+.ld-up{color:var(--green-tx)}.ld-down{color:var(--red-tx)}
+.ld-kpi.main .ld-up,.ld-kpi.main .ld-down{color:#fff}
+.ld-chart-card,.ld-weeks-card{padding:18px 20px;margin-bottom:16px}
+.ld-chart-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ld-legend{display:flex;gap:14px;font-size:12px;color:var(--text2)}
+.ld-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-2px}
+.ld-legend i.ld-line{height:3px;border-radius:2px;background:#ff6b2c;vertical-align:3px}
+.ld-weeks table{width:100%;border-collapse:collapse;font-size:14px}
+.ld-weeks th{font-size:12px;color:var(--text2);font-weight:600;text-align:center;padding:8px;border-bottom:1px solid var(--border)}
+.ld-weeks td{text-align:center;padding:9px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+.ld-weeks td:first-child,.ld-weeks th:first-child{text-align:start}
+.ld-pct{font-weight:800}
+.ld-bar{height:6px;border-radius:3px;background:var(--blue-bg);overflow:hidden;margin-top:4px}
+.ld-bar>b{display:block;height:100%;background:var(--blue)}
+.ld-sec-title{font:800 20px Rubik,Heebo,sans-serif;color:var(--text);margin:22px 0 10px}
+.ld-ins-sub,.ld-note{font-size:12px;font-weight:500;color:var(--text2)}
+.ld-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.ld-ct{margin-bottom:10px}
+.ld-insights ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ld-insights li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--text)}
+.ld-insights li>span:first-child{font-size:18px;line-height:1.3}
+.ld-row{display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.ld-row:last-child{border-bottom:0}
+.ld-row .nm{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ld-row .tr{height:10px;border-radius:5px;background:var(--blue-bg);overflow:hidden}
+.ld-row .tr>b{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.ld-row .vl{font-weight:800;color:var(--text);white-space:nowrap;text-align:end;min-width:92px}
+.ld-row .vl small{display:inline-block;unicode-bidi:isolate;font-weight:500;color:var(--text2);font-size:12px;margin-inline-start:4px}
+.ld-row.good .tr>b{background:#16a34a}.ld-row.bad .tr>b{background:#ef4444}
+@media (max-width:900px){.ld-grid{grid-template-columns:1fr}}
+.ld-modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9000;padding:20px;direction:rtl}
+.ld-modal-box{background:var(--bg);border-radius:16px;width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ld-modal-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 10px}
+.ld-modal-title{font:800 20px Rubik,Heebo,sans-serif;color:var(--text)}
+.ld-modal-sub{font-size:13px;color:var(--text2);margin-top:4px}
+.ld-x{border:0;background:var(--blue-bg);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+.ld-modal-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 22px 12px;flex-wrap:wrap}
+.ld-copy{border:1px solid var(--border);background:var(--bg);border-radius:99px;padding:7px 14px;font:600 13px Heebo,sans-serif;color:var(--text);cursor:pointer}
+.ld-modal-body{overflow:auto;padding:0 22px 18px}
+.ld-modal-body table{width:100%;border-collapse:collapse;font-size:13px}
+.ld-modal-body th{position:sticky;top:0;background:var(--bg);font-size:12px;color:var(--text2);font-weight:600;text-align:start;padding:8px 6px;border-bottom:1px solid var(--border)}
+.ld-modal-body td{padding:7px 6px;border-bottom:1px solid var(--border);color:var(--text);text-align:start;vertical-align:top}
+.ld-modal-body a{color:var(--blue);font-weight:700;text-decoration:none}
+.ld-n{color:var(--text2);font-size:12px}
+.ld-st{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--blue-bg);font-size:12px;font-weight:600}
+.ld-st.ok{background:#dcfce7;color:#166534}.ld-st.no{background:#fee2e2;color:#991b1b}
+.ld-click{cursor:pointer}.ld-click:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.ld-kpi.ld-click:hover{filter:brightness(.97)}
+.ld-hint{font-size:12px;color:var(--text2);margin:-6px 0 12px}
+@media (max-width:768px){.ld-kpis{grid-template-columns:1fr}.ld-kpi-num{font-size:38px}}
+</style>
 </head>
 <body>
 
@@ -521,6 +589,7 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <button class="nav-tab" onclick="requireAuth('stats')">סטטיסטיקה נציגים</button>
     <button class="nav-tab" onclick="requireAuth('weekly')">לוח שבועי</button>
     <button class="nav-tab" onclick="requireAuth('goals')">יעדים חודשיים</button>
+    <button class="nav-tab" onclick="requireAuth('leads')">לידים וסגירה</button>
     <button onclick="requireAuth('tv')" id="tv_tab" class="nav-tab active">מצב TV</button>
     <button class="nav-tab" onclick="requireAuth('contest')" style="color:var(--amber-tx);font-weight:600;">🏆 תחרויות</button>
   </div>
@@ -1111,6 +1180,46 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
 <!-- ══════════════════════════════════════════
      CONTEST PAGE
 ══════════════════════════════════════════ -->
+<div id="page-leads" class="page">
+  <div class="ld-head">
+    <div>
+      <h2 class="ld-title">לידים ואחוז סגירה</h2>
+      <div class="ld-sub">לידים שנכנסו לסייטה ואחוז שנסגרו מהם · מתעדכן אוטומטית <span class="ld-upd"></span></div>
+    </div>
+    <div class="ld-toggle">
+      <button class="ld-mbtn active" data-m="0" onclick="loadLeadsPage(0)">החודש</button>
+      <button class="ld-mbtn" data-m="-1" onclick="loadLeadsPage(-1)">חודש קודם</button>
+    </div>
+  </div>
+  <div class="ld-kpis"></div>
+  <div class="ld-hint">👆 לחיצה על כרטיס, על יום בגרף, על נציגה או על סוג ליד פותחת את רשימת הלידים להשוואה מול סייטה</div>
+  <div class="card ld-chart-card">
+    <div class="ld-chart-head"><div class="card-title">לידים שנכנסו לפי יום</div>
+      <div class="ld-legend"><span><i style="background:#b9d3ff"></i>לידים שנכנסו</span><span><i style="background:#2f6bff"></i>נסגרו</span><span><i class="ld-line"></i>אחוז סגירה</span></div></div>
+    <div style="position:relative;height:320px"><canvas class="ld-canvas"></canvas></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">אחוז סגירה לפי נציגה <span class="ld-agents-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
+    <div class="ld-agents"></div>
+  </div>
+  <div class="ld-sec-title">💡 תובנות <span class="ld-ins-sub"></span></div>
+  <div class="card ld-weeks-card ld-insights"></div>
+  <div class="ld-grid">
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי סוג ליד</div><div class="ld-b-type"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי מועדון / חברה</div><div class="ld-b-club"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">מה קרה ללידים של התקופה <span class="ld-note">סטטוס נוכחי</span></div><div class="ld-b-st"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">למה לקוחות מסרבים</div><div class="ld-b-ref"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">לידים פתוחים לפי נציגה <span class="ld-note">עדיין לא נמכר ולא סורב</span></div><div class="ld-b-open"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אילו מסלולים נמכרו</div><div class="ld-b-plan"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי מקור ליד</div><div class="ld-b-prov"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">באיזו שעה נכנסים לידים</div><div style="position:relative;height:230px"><canvas class="ld-hour-canvas"></canvas></div></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">לפי שבועות</div>
+    <div class="ld-weeks"></div>
+  </div>
+</div>
+
 <div id="page-contest" class="page">
 
   <!-- Header -->
@@ -1316,6 +1425,7 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <button class="nav-tab" onclick="requireAuth('stats')">סטטיסטיקה נציגים</button>
     <button class="nav-tab" onclick="requireAuth('weekly')">לוח שבועי</button>
     <button class="nav-tab" onclick="requireAuth('goals')">יעדים חודשיים</button>
+    <button class="nav-tab" onclick="requireAuth('leads')">לידים וסגירה</button>
     <button onclick="requireAuth('tv')" id="tv_tab" class="nav-tab active">מצב TV</button>
     <button class="nav-tab" onclick="requireAuth('contest')" style="color:var(--amber-tx);font-weight:600;">🏆 תחרויות</button>
   </div>
@@ -1906,6 +2016,46 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
 <!-- ══════════════════════════════════════════
      CONTEST PAGE
 ══════════════════════════════════════════ -->
+<div id="page-leads" class="page">
+  <div class="ld-head">
+    <div>
+      <h2 class="ld-title">לידים ואחוז סגירה</h2>
+      <div class="ld-sub">לידים שנכנסו לסייטה ואחוז שנסגרו מהם · מתעדכן אוטומטית <span class="ld-upd"></span></div>
+    </div>
+    <div class="ld-toggle">
+      <button class="ld-mbtn active" data-m="0" onclick="loadLeadsPage(0)">החודש</button>
+      <button class="ld-mbtn" data-m="-1" onclick="loadLeadsPage(-1)">חודש קודם</button>
+    </div>
+  </div>
+  <div class="ld-kpis"></div>
+  <div class="ld-hint">👆 לחיצה על כרטיס, על יום בגרף, על נציגה או על סוג ליד פותחת את רשימת הלידים להשוואה מול סייטה</div>
+  <div class="card ld-chart-card">
+    <div class="ld-chart-head"><div class="card-title">לידים שנכנסו לפי יום</div>
+      <div class="ld-legend"><span><i style="background:#b9d3ff"></i>לידים שנכנסו</span><span><i style="background:#2f6bff"></i>נסגרו</span><span><i class="ld-line"></i>אחוז סגירה</span></div></div>
+    <div style="position:relative;height:320px"><canvas class="ld-canvas"></canvas></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">אחוז סגירה לפי נציגה <span class="ld-agents-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
+    <div class="ld-agents"></div>
+  </div>
+  <div class="ld-sec-title">💡 תובנות <span class="ld-ins-sub"></span></div>
+  <div class="card ld-weeks-card ld-insights"></div>
+  <div class="ld-grid">
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי סוג ליד</div><div class="ld-b-type"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי מועדון / חברה</div><div class="ld-b-club"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">מה קרה ללידים של התקופה <span class="ld-note">סטטוס נוכחי</span></div><div class="ld-b-st"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">למה לקוחות מסרבים</div><div class="ld-b-ref"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">לידים פתוחים לפי נציגה <span class="ld-note">עדיין לא נמכר ולא סורב</span></div><div class="ld-b-open"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אילו מסלולים נמכרו</div><div class="ld-b-plan"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">אחוז סגירה לפי מקור ליד</div><div class="ld-b-prov"></div></div>
+    <div class="card ld-weeks-card"><div class="card-title ld-ct">באיזו שעה נכנסים לידים</div><div style="position:relative;height:230px"><canvas class="ld-hour-canvas"></canvas></div></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">לפי שבועות</div>
+    <div class="ld-weeks"></div>
+  </div>
+</div>
+
 <div id="page-contest" class="page">
 
   <!-- Header -->
@@ -2189,6 +2339,7 @@ function doSwitchTab(tab) {
     saveToday().then(() => renderGoals()).catch(() => renderGoals());
   }
   else if (tab === 'contest') { loadContest(); }
+  else if (tab === 'leads') { loadLeadsPage(0); }
   if (tab === 'tv') {
     updateTVFromSupabase();
     if(!window._tvPollInterval) {
@@ -3445,6 +3596,268 @@ function updateTV() {
   });
 }
 
+
+
+/* ── LEADS & CLOSE RATE (data: daily_incoming_leads, synced from Seyata by the extension) ── */
+let _ldChart = null, _ldRows = null;
+function ldPct(c, l) { return l > 0 ? Math.round(c / l * 1000) / 10 : null; }
+function ldFmt(p) { return p === null ? '—' : p.toFixed(1).replace(/\.0$/, '') + '%'; }
+function ldSum(rows, a, b) { const r = rows.filter(x => x.date >= a && x.date <= b); return { l: r.reduce((s, x) => s + x.leads, 0), c: r.reduce((s, x) => s + x.closed, 0) }; }
+function ldShift(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+async function loadLeadsPage(monthOffset) {
+  monthOffset = monthOffset || 0;
+  document.querySelectorAll('.ld-mbtn').forEach(b => b.classList.toggle('active', +b.dataset.m === monthOffset));
+  const page = document.getElementById('page-leads');
+  try {
+    const now = new Date();
+    const since = localDateStr(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+    _ldRows = await supaFetch('daily_incoming_leads?select=date,leads,closed,by_agent,ins,updated_at&date=gte.' + since + '&order=date');
+  } catch (e) {
+    page.querySelector('.ld-kpis').innerHTML = '<div class="ld-kpi">שגיאה בטעינת נתוני הלידים</div>';
+    return;
+  }
+  const rows = _ldRows || [];
+  const now = new Date();
+  const today = localDateStr(now);
+  const upd = rows.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '');
+  page.querySelector('.ld-upd').textContent = upd ? '· עודכן ' + new Date(upd).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
+
+  // KPI periods: today vs yesterday, week (Sun..today) vs same days last week, month-to-date vs same days last month
+  const wkStart = ldShift(now, -now.getDay());
+  const mStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const pmStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const pmSameDay = new Date(now.getFullYear(), now.getMonth() - 1, Math.min(now.getDate(), new Date(now.getFullYear(), now.getMonth(), 0).getDate()));
+  const P = [
+    { lbl: 'אחוז סגירה היום', a: today, b: today, cur: ldSum(rows, today, today), prev: ldSum(rows, localDateStr(ldShift(now, -1)), localDateStr(ldShift(now, -1))), vs: 'מאתמול' },
+    { lbl: 'אחוז סגירה השבוע', a: localDateStr(wkStart), b: today, cur: ldSum(rows, localDateStr(wkStart), today), prev: ldSum(rows, localDateStr(ldShift(wkStart, -7)), localDateStr(ldShift(now, -7))), vs: 'מאותה תקופה בשבוע שעבר' },
+    { lbl: 'אחוז סגירה החודש', a: localDateStr(mStart), b: today, cur: ldSum(rows, localDateStr(mStart), today), prev: ldSum(rows, localDateStr(pmStart), localDateStr(pmSameDay)), vs: 'מאותה תקופה בחודש שעבר', main: true },
+  ];
+  page.querySelector('.ld-kpis').innerHTML = P.map(p => {
+    const cp = ldPct(p.cur.c, p.cur.l), pp = ldPct(p.prev.c, p.prev.l);
+    let delta = '';
+    if (cp !== null && pp !== null) {
+      const d = Math.round((cp - pp) * 10) / 10;
+      delta = `<div class="ld-kpi-delta ${d >= 0 ? 'ld-up' : 'ld-down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} נק' ${p.vs}</div>`;
+    }
+    return `<div class="ld-kpi ld-click${p.main ? ' main' : ''}" onclick="ldListRange('${p.a}','${p.b}','לידים — ${p.lbl.replace('אחוז סגירה ', '')}')"><div class="ld-kpi-lbl">${p.lbl}</div><div class="ld-kpi-num">${ldFmt(cp)}</div><div class="ld-kpi-sub">${p.cur.c} נסגרו מתוך ${p.cur.l} לידים</div>${delta}</div>`;
+  }).join('');
+
+  // Chart for the chosen month
+  const ms = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+  const me = monthOffset === 0 ? now : new Date(ms.getFullYear(), ms.getMonth() + 1, 0);
+  const days = [];
+  for (let d = new Date(ms); d <= me; d.setDate(d.getDate() + 1)) days.push(localDateStr(d));
+  const byDate = Object.fromEntries(rows.map(r => [r.date, r]));
+  _ldDays = days; _ldByDate = byDate;
+  const L = days.map(d => byDate[d] ? byDate[d].leads : 0);
+  const C = days.map(d => byDate[d] ? byDate[d].closed : 0);
+  const R = days.map((d, i) => ldPct(C[i], L[i]));
+  const labels = days.map(d => { const x = new Date(d + 'T12:00:00'); return ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'][x.getDay()] + "' " + x.getDate() + '/' + (x.getMonth() + 1); });
+  const canvas = page.querySelector('.ld-canvas');
+  if (_ldChart) _ldChart.destroy();
+  _ldChart = new Chart(canvas, {
+    data: {
+      labels,
+      datasets: [
+        { type: 'bar', label: 'לידים שנכנסו', data: L, backgroundColor: '#b9d3ff', borderRadius: 4, grouped: false, order: 3, yAxisID: 'y' },
+        { type: 'bar', label: 'נסגרו', data: C, backgroundColor: '#2f6bff', borderRadius: 4, grouped: false, barPercentage: .55, order: 2, yAxisID: 'y' },
+        { type: 'line', label: 'אחוז סגירה', data: R, borderColor: '#ff6b2c', backgroundColor: '#ff6b2c', pointRadius: 3, tension: .3, spanGaps: true, order: 1, yAxisID: 'y2' },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      onClick: (e, els) => { if (!els.length) return; const d = days[els[0].index]; const x = new Date(d + 'T12:00:00'); ldListRange(d, d, 'לידים שנכנסו ב-' + x.getDate() + '/' + (x.getMonth() + 1)); },
+      onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { display: false },
+        datalabels: { display: false },
+        tooltip: { rtl: true, callbacks: { label: c => c.dataset.yAxisID === 'y2' ? ' אחוז סגירה: ' + ldFmt(c.raw) : ' ' + c.dataset.label + ': ' + c.raw } },
+      },
+      scales: {
+        x: { reverse: true, grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true } },
+        y: { position: 'right', beginAtZero: true, grid: { color: 'rgba(47,107,255,.08)' }, ticks: { precision: 0 } },
+        y2: { position: 'left', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } },
+      },
+    },
+  });
+
+  // Per-agent close rate for the chosen month
+  const ag = {};
+  days.forEach(d => { const ba = byDate[d] && byDate[d].by_agent; if (!ba) return; for (const [n, v] of Object.entries(ba)) { ag[n] = ag[n] || { l: 0, c: 0 }; ag[n].l += v.l; ag[n].c += v.c; } });
+  const agList = Object.entries(ag).filter(([n]) => n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || b.c - a.c);
+  const other = ag['אחר'];
+  page.querySelector('.ld-agents-sub').textContent = '· ' + (monthOffset === 0 ? 'החודש' : 'חודש קודם') + ', מתוך הלידים שקיבלה כל נציגה';
+  page.querySelector('.ld-agents').innerHTML = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
+    agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}')"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
+    (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים')" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
+    '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">אין עדיין נתונים לפי נציגה לתקופה הזו</div>';
+
+  // Weeks table (Sunday-based) for the chosen month
+  const weeks = [];
+  days.forEach((d, i) => {
+    const x = new Date(d + 'T12:00:00');
+    if (!weeks.length || x.getDay() === 0) weeks.push({ from: d, to: d, l: 0, c: 0 });
+    const w = weeks[weeks.length - 1]; w.to = d; w.l += L[i]; w.c += C[i];
+  });
+  const short = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
+  const tot = { l: L.reduce((a, b) => a + b, 0), c: C.reduce((a, b) => a + b, 0) };
+  page.querySelector('.ld-weeks').innerHTML = '<table><thead><tr><th>שבוע</th><th>לידים שנכנסו</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
+    weeks.map(w => { const p = ldPct(w.c, w.l); return `<tr><td>${short(w.from)} – ${short(w.to)}</td><td>${w.l}</td><td>${w.c}</td><td><span class="ld-pct">${ldFmt(p)}</span><div class="ld-bar"><b style="width:${p || 0}%"></b></div></td></tr>`; }).join('') +
+    `<tr style="font-weight:800"><td>סה"כ ${monthOffset === 0 ? 'החודש' : 'חודש קודם'}</td><td>${tot.l}</td><td>${tot.c}</td><td>${ldFmt(ldPct(tot.c, tot.l))}</td></tr></tbody></table>`;
+  ldRenderInsights(page, days, byDate, monthOffset, ag);
+}
+
+/* ── LEADS INSIGHTS (data: daily_incoming_leads.ins, synced from Seyata) ── */
+let _ldHourChart = null;
+function ldAgg(days, byDate, key) {
+  const o = {};
+  days.forEach(d => {
+    const r = byDate[d]; const src = r && r.ins && r.ins[key]; if (!src) return;
+    for (const [n, v] of Object.entries(src)) {
+      if (typeof v === 'number') o[n] = (o[n] || 0) + v;
+      else { o[n] = o[n] || { l: 0, c: 0 }; o[n].l += v.l; o[n].c += v.c; }
+    }
+  });
+  return o;
+}
+function ldEsc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+// Close-rate rows: groups under minN leads go to "אחר"
+function ldRateRows(obj, minN, avg, field) {
+  let list = Object.entries(obj).map(([n, v]) => ({ n, l: v.l, c: v.c }));
+  const small = list.filter(x => x.l < minN && x.n !== 'לא צוין');
+  list = list.filter(x => x.l >= minN || x.n === 'לא צוין');
+  if (small.length) list.push({ n: 'אחר', names: small.map(x => x.n), l: small.reduce((s, x) => s + x.l, 0), c: small.reduce((s, x) => s + x.c, 0) });
+  list.forEach(x => x.p = ldPct(x.c, x.l));
+  list.sort((a, b) => (a.n === 'לא צוין' || a.n === 'אחר') - (b.n === 'לא צוין' || b.n === 'אחר') || (b.p ?? -1) - (a.p ?? -1));
+  if (!list.length) return '<div class="ld-note">אין עדיין נתונים לתקופה הזו</div>';
+  return list.map(x => {
+    const cls = avg !== null && x.l >= minN && x.p !== null ? (x.p >= avg + 10 ? ' good' : x.p <= avg - 10 ? ' bad' : '') : '';
+    const click = field ? ` ld-click" onclick="ldListDim('${field}','${encodeURIComponent(JSON.stringify(x.names || [x.n]))}','לידים — ${ldEsc(x.n).replace(/'/g, '')}')` : '';
+    return `<div class="ld-row${cls}${click}"><div class="nm" title="${ldEsc(x.n)}">${ldEsc(x.n)}</div><div class="tr"><b style="width:${x.p || 0}%"></b></div><div class="vl">${ldFmt(x.p)}<small>${x.c}/${x.l}</small></div></div>`;
+  }).join('');
+}
+function ldCountRows(obj, unit, limit) {
+  const list = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, limit || 8);
+  const tot = Object.values(obj).reduce((s, v) => s + v, 0);
+  if (!list.length) return '<div class="ld-note">אין נתונים לתקופה הזו</div>';
+  const max = list[0][1];
+  return list.map(([n, v]) => `<div class="ld-row"><div class="nm" title="${ldEsc(n)}">${ldEsc(n)}</div><div class="tr"><b style="width:${Math.round(v / max * 100)}%"></b></div><div class="vl">${v}<small>${unit ? unit + ' · ' : ''}${Math.round(v / tot * 100)}%</small></div></div>`).join('');
+}
+function ldRenderInsights(page, days, byDate, monthOffset, agentAgg) {
+  const has = days.some(d => byDate[d] && byDate[d].ins && byDate[d].ins.type);
+  const period = monthOffset === 0 ? 'החודש' : 'בחודש הקודם';
+  page.querySelector('.ld-ins-sub').textContent = '· ' + (monthOffset === 0 ? 'החודש' : 'חודש קודם');
+  const box = page.querySelector('.ld-insights');
+  if (!has) { box.innerHTML = '<div class="ld-note">התובנות יופיעו אחרי הסנכרון הבא מסייטה</div>'; return; }
+  const type = ldAgg(days, byDate, 'type'), club = ldAgg(days, byDate, 'club'), prov = ldAgg(days, byDate, 'prov');
+  const st = ldAgg(days, byDate, 'st'), ref = ldAgg(days, byDate, 'ref'), plan = ldAgg(days, byDate, 'plan'), open = ldAgg(days, byDate, 'open'), hour = ldAgg(days, byDate, 'hour');
+  const T = days.reduce((s, d) => { const r = byDate[d]; if (r) { s.l += r.leads; s.c += r.closed; } return s; }, { l: 0, c: 0 });
+  const avg = ldPct(T.c, T.l);
+  page.querySelector('.ld-b-type').innerHTML = ldRateRows(type, 5, avg, 'y');
+  page.querySelector('.ld-b-club').innerHTML = ldRateRows(club, 5, avg, 'k');
+  page.querySelector('.ld-b-prov').innerHTML = ldRateRows(prov, 1, avg);
+  page.querySelector('.ld-b-st').innerHTML = ldCountRows(st, 'לידים');
+  page.querySelector('.ld-b-ref').innerHTML = ldCountRows(ref, '');
+  page.querySelector('.ld-b-open').innerHTML = ldCountRows(open, 'פתוחים');
+  page.querySelector('.ld-b-plan').innerHTML = ldCountRows(plan, 'מכירות', 10);
+
+  // Hour chart (8:00–21:00)
+  const hrs = []; for (let h = 7; h <= 22; h++) hrs.push(h);
+  const HL = hrs.map(h => (hour[h] || {}).l || 0), HC = hrs.map(h => (hour[h] || {}).c || 0);
+  if (_ldHourChart) _ldHourChart.destroy();
+  _ldHourChart = new Chart(page.querySelector('.ld-hour-canvas'), {
+    data: { labels: hrs.map(h => h + ':00'), datasets: [
+      { type: 'bar', label: 'לידים', data: HL, backgroundColor: '#b9d3ff', borderRadius: 4, grouped: false, yAxisID: 'y', order: 2 },
+      { type: 'line', label: 'אחוז סגירה', data: hrs.map((h, i) => HL[i] >= 3 ? ldPct(HC[i], HL[i]) : null), borderColor: '#ff6b2c', backgroundColor: '#ff6b2c', pointRadius: 3, tension: .3, spanGaps: true, yAxisID: 'y2', order: 1 },
+    ] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { rtl: true, callbacks: { label: c => c.dataset.yAxisID === 'y2' ? ' אחוז סגירה: ' + ldFmt(c.raw) : ' לידים: ' + c.raw } } },
+      scales: { x: { reverse: true, grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 0 } }, y: { position: 'right', beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(47,107,255,.08)' } }, y2: { position: 'left', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } } } },
+  });
+
+  // Auto-generated insights
+  const tips = [];
+  const rated = (obj, minN) => Object.entries(obj).filter(([n, v]) => v.l >= minN && n !== 'לא צוין' && n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => b.p - a.p);
+  const ty = rated(type, 8);
+  if (ty.length >= 2) {
+    const best = ty[0], worst = ty[ty.length - 1];
+    tips.push(['🎯', `<b>${ldEsc(best.n)}</b> הוא סוג הליד שנסגר הכי טוב ${period}: ${ldFmt(best.p)} (${best.c} מתוך ${best.l}). הכי חלש: <b>${ldEsc(worst.n)}</b>, רק ${ldFmt(worst.p)}.`]);
+  }
+  const cl = rated(club, 15);
+  if (cl.length >= 2 && cl[0].p - cl[cl.length - 1].p >= 15) {
+    const a = cl[0], b = cl[cl.length - 1];
+    tips.push(['⚖️', `פער גדול בין המועדונים: <b>${ldEsc(a.n)}</b> נסגר ב-${ldFmt(a.p)}, ו-<b>${ldEsc(b.n)}</b> רק ב-${ldFmt(b.p)} (${b.l} לידים). שווה לבדוק מה שונה בשיחה או בהצעה ללידים של ${ldEsc(b.n)}.`]);
+  }
+  const nu = type['לא צוין'];
+  if (nu && nu.l >= 5 && T.l) tips.push(['📝', `ב-${nu.l} לידים (${Math.round(nu.l / T.l * 100)}%) לא מולא "שם חברה" בסייטה, והם נסגרים ב-${ldFmt(ldPct(nu.c, nu.l))} בלבד. מילוי השדה ישפר את הנתונים.`]);
+  const refTot = Object.values(ref).reduce((s, v) => s + v, 0);
+  const topRef = Object.entries(ref).sort((a, b) => b[1] - a[1])[0];
+  if (topRef && refTot >= 5) tips.push(['🚫', `סיבת הסירוב הכי נפוצה: <b>${ldEsc(topRef[0])}</b> (${topRef[1]} מתוך ${refTot} סירובים, ${Math.round(topRef[1] / refTot * 100)}%).`]);
+  const openTot = Object.values(open).reduce((s, v) => s + v, 0);
+  const topOpen = Object.entries(open).sort((a, b) => b[1] - a[1])[0];
+  if (topOpen && openTot >= 5) tips.push(['⏳', `${openTot} לידים מהתקופה עדיין פתוחים (לא נמכרו ולא סורבו). הכי הרבה אצל <b>${ldEsc(topOpen[0])}</b>: ${topOpen[1]}.`]);
+  const ags = Object.entries(agentAgg || {}).filter(([n, v]) => n !== 'אחר' && v.l >= 10).map(([n, v]) => ({ n, p: ldPct(v.c, v.l), l: v.l })).sort((a, b) => b.p - a.p);
+  if (ags.length >= 2) tips.push(['🏆', `<b>${ldEsc(ags[0].n)}</b> מובילה באחוז סגירה (${ldFmt(ags[0].p)}). הפער מהנציגה האחרונה בטבלה: ${Math.round(ags[0].p - ags[ags.length - 1].p)} נקודות.`]);
+  const pk = hrs.map((h, i) => ({ h, l: HL[i] })).sort((a, b) => b.l - a.l)[0];
+  if (pk && pk.l) tips.push(['🕙', `שעת השיא של לידים נכנסים היא <b>${pk.h}:00–${pk.h + 1}:00</b> (${pk.l} לידים). כדאי שיהיו בה הכי הרבה נציגות פנויות.`]);
+  const pl = Object.entries(plan).sort((a, b) => b[1] - a[1])[0];
+  if (pl) tips.push(['💳', `המסלול שנמכר הכי הרבה: <b>${ldEsc(pl[0])}</b> (${pl[1]} מכירות).`]);
+  box.innerHTML = '<ul>' + tips.map(t => `<li><span>${t[0]}</span><span>${t[1]}</span></li>`).join('') + '</ul>';
+}
+
+/* ── LEADS COMPARE POPUP (lead list per day / agent / type, to check against Seyata) ── */
+let _ldDays = [], _ldByDate = {}, _ldListItems = [], _ldListFilter = 'all';
+function ldCollect(fromD, toD, pred) {
+  const out = [];
+  Object.keys(_ldByDate).sort().forEach(d => {
+    if (d < fromD || d > toD) return;
+    const L = _ldByDate[d].ins && _ldByDate[d].ins.list; if (!L) return;
+    L.forEach(x => { if (!pred || pred(x)) out.push(Object.assign({ d }, x)); });
+  });
+  return out.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
+}
+function ldListRange(fromD, toD, title) { ldShowList(title, ldCollect(fromD, toD)); }
+function ldListDim(field, names, title) {
+  const set = new Set(JSON.parse(decodeURIComponent(names)).map(n => n === 'לא צוין' ? '' : n));
+  const a = _ldDays[0], b = _ldDays[_ldDays.length - 1];
+  ldShowList(title, ldCollect(a, b, x => set.has(x[field] || '')));
+}
+function ldShowList(title, items) {
+  _ldListItems = items; _ldListFilter = 'all';
+  let m = document.getElementById('ldListModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'ldListModal'; m.className = 'ld-modal';
+    m.innerHTML = '<div class="ld-modal-box"><div class="ld-modal-head"><div><div class="ld-modal-title"></div><div class="ld-modal-sub"></div></div><button class="ld-x" onclick="ldCloseList()">✕</button></div>' +
+      '<div class="ld-modal-tools"><div class="ld-toggle"><button class="ld-mbtn" data-f="all" onclick="ldListSet(\'all\')">הכל</button><button class="ld-mbtn" data-f="sold" onclick="ldListSet(\'sold\')">נמכרו</button><button class="ld-mbtn" data-f="open" onclick="ldListSet(\'open\')">לא נמכרו</button></div>' +
+      '<button class="ld-copy" onclick="ldCopyIds()">📋 העתק מספרי פנייה</button></div><div class="ld-modal-body"></div></div>';
+    m.addEventListener('click', e => { if (e.target === m) ldCloseList(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') ldCloseList(); });
+    document.body.appendChild(m);
+  }
+  m.querySelector('.ld-modal-title').textContent = title;
+  m.style.display = 'flex';
+  ldListRender();
+}
+function ldListSet(f) { _ldListFilter = f; ldListRender(); }
+function ldListShown() { return _ldListItems.filter(x => _ldListFilter === 'all' || (_ldListFilter === 'sold' ? x.s === 'נמכר' : x.s !== 'נמכר')); }
+function ldListRender() {
+  const m = document.getElementById('ldListModal'); if (!m) return;
+  m.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('active', b.dataset.f === _ldListFilter));
+  const sold = _ldListItems.filter(x => x.s === 'נמכר').length;
+  m.querySelector('.ld-modal-sub').textContent = `${_ldListItems.length} לידים · ${sold} נמכרו · ${ldFmt(ldPct(sold, _ldListItems.length))} סגירה`;
+  const rows = ldListShown();
+  const dd = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
+  const tt = t => t && t.length >= 4 ? t.slice(0, 2) + ':' + t.slice(2, 4) : '';
+  m.querySelector('.ld-modal-body').innerHTML = rows.length ? '<table><thead><tr><th>#</th><th>מס\' פנייה</th><th>נכנס</th><th>נציגה</th><th>סוג ליד</th><th>מועדון</th><th>סטטוס</th></tr></thead><tbody>' +
+    rows.map((x, i) => `<tr><td class="ld-n">${i + 1}</td><td><a href="https://syatacrm.co.il/SCRM/TcFreeFit/RequestsList?pRequestId=${x.i}" target="_blank" rel="noopener">${x.i}</a></td><td>${dd(x.d)} ${tt(x.t)}</td><td>${ldEsc(x.a)}</td><td>${ldEsc(x.y || '—')}</td><td>${ldEsc(x.k || '—')}</td><td><span class="ld-st ${x.s === 'נמכר' ? 'ok' : x.s === 'סירוב' ? 'no' : ''}">${ldEsc(x.s)}</span>${x.r ? `<div class="ld-n">${ldEsc(x.r)}</div>` : ''}</td></tr>`).join('') +
+    '</tbody></table>' : '<div class="ld-note" style="padding:20px">אין לידים להצגה. אם זו תקופה ישנה, הרשימה תופיע אחרי הסנכרון הבא מסייטה.</div>';
+}
+function ldCopyIds() {
+  const ids = ldListShown().map(x => x.i).join('\n');
+  navigator.clipboard.writeText(ids).then(() => { const b = document.querySelector('.ld-copy'); b.textContent = '✓ הועתק'; setTimeout(() => b.textContent = '📋 העתק מספרי פנייה', 1500); });
+}
+function ldCloseList() { const m = document.getElementById('ldListModal'); if (m) m.style.display = 'none'; }
 
 /* ── HISTORICAL EDIT ── */
 function openEditHistory() {
