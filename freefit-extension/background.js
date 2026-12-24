@@ -469,6 +469,67 @@ async function syncIncomingLeads() {
     console.warn('[FreeFit] Incoming leads sync failed:', e.message);
   }
 }
+// ── Renewals: "פגי תוקף" import batches on the Seyata renewals board ──
+// Relevant = every status except כפול (8), לקוח קיים (9), שירות לקוחות (10); closed = נמכר (2).
+const RENEWALS_BOARD = '94a97252-85fe-4023-9077-9267b6613497';
+const RENEWAL_EXCLUDED_STATUS = [8, 9, 10];
+async function syncRenewals() {
+  try {
+    const get = async path => {
+      const res = await fetch(SEYATA_BASE + '/api/' + path, { credentials: 'include' });
+      if (!res.ok) throw new Error('Seyata ' + res.status);
+      return JSON.parse((await res.text()).replace(/:(\d{16,})/g, ':"$1"'));
+    };
+    // Batches = import names used by the board's cards; keep the 3 newest
+    const batches = {};
+    (await get('info_components?ic_board_ID=' + RENEWALS_BOARD)).forEach(c => (c.ic_where || []).forEach(w => {
+      if (w.key === 'importName' && Array.isArray(w.value)) w.value.forEach(v => { if (v && v.id) batches[v.id] = String(v.caption || '').trim(); });
+    }));
+    const ids = Object.keys(batches).map(Number).sort((a, b) => b - a).slice(0, 3);
+    const agentName = {};
+    (await get('sr_Sub_Treatment?_limit=500')).forEach(a => {
+      const n = String(a.sst_Description || '').trim();
+      if (a.sst_agent_ccid) agentName[String(a.sst_agent_ccid)] = n;
+      if (a.sst_sub_Treatment) agentName[String(a.sst_sub_Treatment)] = n;
+    });
+    Object.assign(agentName, SEYATA_AGENT_MAP);
+    const stName = {}, subName = {};
+    (await get('status_reasons_management?_limit=200')).forEach(x => { stName[x.srm_reason_code] = String(x.srm_reason).trim(); });
+    (await get('sub_status_reasons_management?_limit=500')).forEach(x => { subName[x.ssrm_reason_code] = String(x.ssrm_reason).trim(); });
+    const rows = [];
+    for (const id of ids) {
+      const recs = await seyataJson('sr_import_id=' + id + '&_limit=20000');
+      const by_agent = {}, by_status = {}, list = [];
+      let relevant = 0, closed = 0;
+      recs.forEach(r => {
+        const st = +r.sr_StatusReason;
+        const sName = stName[st] || String(st);
+        by_status[sName] = (by_status[sName] || 0) + 1;
+        const rel = !RENEWAL_EXCLUDED_STATUS.includes(st);
+        const agent = agentName[String(r.sr_sub_Treatment)] || (r.sr_sub_Treatment && String(r.sr_sub_Treatment) !== '0' ? 'אחר' : 'לא שויך');
+        if (rel) {
+          relevant++;
+          const a = by_agent[agent] || (by_agent[agent] = { l: 0, c: 0 });
+          a.l++;
+          if (st === 2) { a.c++; closed++; }
+        }
+        list.push({ i: +r.sr_ID, a: agent, s: sName, r: subName[+r.sr_SubStatusReason] || '', x: rel ? 0 : 1 });
+      });
+      rows.push({ batch_id: id, name: batches[id], total: recs.length, relevant, closed, by_agent, by_status, list, updated_at: new Date().toISOString() });
+    }
+    if (!rows.length) return;
+    const up = await fetch(SUPABASE_URL + '/rest/v1/renewal_batches?on_conflict=batch_id', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(rows),
+    });
+    if (!up.ok) throw new Error('Supabase ' + up.status);
+    console.log('[FreeFit] Renewals synced:', rows.map(r => r.name).join(', '));
+  } catch (e) {
+    console.warn('[FreeFit] Renewals sync failed:', e.message);
+  }
+}
+
 // Leads sync runs only Sun–Thu 09:00–18:59, at most once an hour (to keep Supabase traffic low)
 async function maybeSyncIncomingLeads() {
   const now = new Date();
@@ -478,5 +539,6 @@ async function maybeSyncIncomingLeads() {
   if (Date.now() - leadsLastSync < 55 * 60 * 1000) return;
   await chrome.storage.local.set({ leadsLastSync: Date.now() });
   syncIncomingLeads();
+  syncRenewals();
 }
 maybeSyncIncomingLeads();

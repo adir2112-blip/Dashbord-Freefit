@@ -481,7 +481,7 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
 </style>
 
 <style id="ff-leads">
-#page-leads{padding:1.5rem;max-width:1320px;margin:0 auto}
+#page-leads,#page-renewals{padding:1.5rem;max-width:1320px;margin:0 auto}
 .ld-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .ld-title{font:900 28px/1.1 Rubik,Heebo,sans-serif;margin:0;color:var(--text)}
 .ld-sub{font-size:13px;color:var(--text2);margin-top:6px}
@@ -590,6 +590,7 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <button class="nav-tab" onclick="requireAuth('weekly')">לוח שבועי</button>
     <button class="nav-tab" onclick="requireAuth('goals')">יעדים חודשיים</button>
     <button class="nav-tab" onclick="requireAuth('leads')">לידים וסגירה</button>
+    <button class="nav-tab" onclick="requireAuth('renewals')">חידושים</button>
     <button onclick="requireAuth('tv')" id="tv_tab" class="nav-tab active">מצב TV</button>
     <button class="nav-tab" onclick="requireAuth('contest')" style="color:var(--amber-tx);font-weight:600;">🏆 תחרויות</button>
   </div>
@@ -1217,6 +1218,26 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
   <div class="card ld-weeks-card">
     <div class="card-title" style="margin-bottom:10px">לפי שבועות</div>
     <div class="ld-weeks"></div>
+  </div>
+</div>
+
+<div id="page-renewals" class="page">
+  <div class="ld-head">
+    <div>
+      <h2 class="ld-title rn-title">חידושים</h2>
+      <div class="ld-sub">מתוך רשימות "פגי תוקף" בסייטה · לא נספרים: כפול, לקוח קיים, שירות לקוחות <span class="rn-upd"></span></div>
+    </div>
+    <div class="ld-toggle rn-toggle"></div>
+  </div>
+  <div class="ld-kpis rn-kpis"></div>
+  <div class="ld-hint">👆 לחיצה על כרטיס או על נציג פותחת את רשימת החידושים להשוואה מול סייטה</div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">חידושים לפי נציג</div>
+    <div class="ld-weeks rn-agents"></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title ld-ct">סטטוס החידושים ברשימה</div>
+    <div class="rn-status"></div>
   </div>
 </div>
 
@@ -1426,6 +1447,7 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <button class="nav-tab" onclick="requireAuth('weekly')">לוח שבועי</button>
     <button class="nav-tab" onclick="requireAuth('goals')">יעדים חודשיים</button>
     <button class="nav-tab" onclick="requireAuth('leads')">לידים וסגירה</button>
+    <button class="nav-tab" onclick="requireAuth('renewals')">חידושים</button>
     <button onclick="requireAuth('tv')" id="tv_tab" class="nav-tab active">מצב TV</button>
     <button class="nav-tab" onclick="requireAuth('contest')" style="color:var(--amber-tx);font-weight:600;">🏆 תחרויות</button>
   </div>
@@ -2053,6 +2075,26 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
   <div class="card ld-weeks-card">
     <div class="card-title" style="margin-bottom:10px">לפי שבועות</div>
     <div class="ld-weeks"></div>
+  </div>
+</div>
+
+<div id="page-renewals" class="page">
+  <div class="ld-head">
+    <div>
+      <h2 class="ld-title rn-title">חידושים</h2>
+      <div class="ld-sub">מתוך רשימות "פגי תוקף" בסייטה · לא נספרים: כפול, לקוח קיים, שירות לקוחות <span class="rn-upd"></span></div>
+    </div>
+    <div class="ld-toggle rn-toggle"></div>
+  </div>
+  <div class="ld-kpis rn-kpis"></div>
+  <div class="ld-hint">👆 לחיצה על כרטיס או על נציג פותחת את רשימת החידושים להשוואה מול סייטה</div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">חידושים לפי נציג</div>
+    <div class="ld-weeks rn-agents"></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title ld-ct">סטטוס החידושים ברשימה</div>
+    <div class="rn-status"></div>
   </div>
 </div>
 
@@ -2340,6 +2382,7 @@ function doSwitchTab(tab) {
   }
   else if (tab === 'contest') { loadContest(); }
   else if (tab === 'leads') { loadLeadsPage(0); }
+  else if (tab === 'renewals') { loadRenewalsPage(); }
   if (tab === 'tv') {
     updateTVFromSupabase();
     if(!window._tvPollInterval) {
@@ -3829,7 +3872,7 @@ function ldRenderInsights(page, days, byDate, monthOffset, agentAgg) {
 }
 
 /* ── LEADS COMPARE POPUP (lead list per day / agent / type, to check against Seyata) ── */
-let _ldDays = [], _ldByDate = {}, _ldListItems = [], _ldListFilter = 'all';
+let _ldDays = [], _ldByDate = {}, _ldListItems = [], _ldListFilter = 'all', _ldListMode = 'leads';
 function ldCollect(fromD, toD, pred) {
   const out = [];
   Object.keys(_ldByDate).sort().forEach(d => {
@@ -3845,8 +3888,8 @@ function ldListDim(field, names, title) {
   const a = _ldDays[0], b = _ldDays[_ldDays.length - 1];
   ldShowList(title, ldCollect(a, b, x => set.has(x[field] || '')));
 }
-function ldShowList(title, items) {
-  _ldListItems = items; _ldListFilter = 'all';
+function ldShowList(title, items, mode) {
+  _ldListItems = items; _ldListFilter = 'all'; _ldListMode = mode || 'leads';
   let m = document.getElementById('ldListModal');
   if (!m) {
     m = document.createElement('div'); m.id = 'ldListModal'; m.className = 'ld-modal';
@@ -3868,6 +3911,14 @@ function ldListRender() {
   const m = document.getElementById('ldListModal'); if (!m) return;
   m.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('active', b.dataset.f === _ldListFilter));
   const sold = _ldListItems.filter(ldIsC).length, nL = _ldListItems.filter(x => !x.x).length, extra = _ldListItems.filter(x => x.x).length;
+  if (_ldListMode === 'renew') {
+    m.querySelector('.ld-modal-sub').textContent = `${nL} רלוונטיים · ${sold} חודשו · ${ldFmt(ldPct(sold, nL))} חידוש` + (extra ? ` · ${extra} לא נספרים (כפול / לקוח קיים / שירות לקוחות)` : '');
+    const rr = ldListShown();
+    m.querySelector('.ld-modal-body').innerHTML = rr.length ? '<table><thead><tr><th>#</th><th>מס\' פנייה</th><th>נציג</th><th>סטטוס</th></tr></thead><tbody>' +
+      rr.map((x, i) => `<tr${x.x ? ' style="opacity:.55"' : ''}><td class="ld-n">${i + 1}</td><td><a href="https://syatacrm.co.il/SCRM/TcFreeFit/RequestsList?pRequestId=${x.i}" target="_blank" rel="noopener">${x.i}</a></td><td>${ldEsc(x.a)}</td><td><span class="ld-st ${ldIsC(x) ? 'ok' : x.s === 'סירוב' ? 'no' : ''}">${ldEsc(x.s)}</span>${x.r ? `<div class="ld-n">${ldEsc(x.r)}</div>` : ''}${x.x ? '<div class="ld-n">לא נספר</div>' : ''}</td></tr>`).join('') +
+      '</tbody></table>' : '<div class="ld-note" style="padding:20px">אין רשומות להצגה</div>';
+    return;
+  }
   m.querySelector('.ld-modal-sub').textContent = `${nL} לידים שהגיעו · ${sold} נסגרו · ${ldFmt(ldPct(sold, nL))} סגירה` + (extra ? ` · ${extra} מהנסגרו לא נספרים בלידים (כמו בסייטה)` : '');
   const rows = ldListShown();
   const dd = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
@@ -3881,6 +3932,50 @@ function ldCopyIds() {
   navigator.clipboard.writeText(ids).then(() => { const b = document.querySelector('.ld-copy'); b.textContent = '✓ הועתק'; setTimeout(() => b.textContent = '📋 העתק מספרי פנייה', 1500); });
 }
 function ldCloseList() { const m = document.getElementById('ldListModal'); if (m) m.style.display = 'none'; }
+
+/* ── RENEWALS (data: renewal_batches = Seyata "פגי תוקף" imports, synced by the extension) ── */
+let _rnBatches = [], _rnSel = null;
+const RN_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+function rnLabel(b) {
+  const m = String(b.name || '').match(/(\d{1,2})\.(\d{2})/);
+  return m ? RN_MONTHS[+m[1] - 1] + ' ' + m[2] + ' (' + (+m[1]) + ')' : (b.name || ('ייבוא ' + b.batch_id));
+}
+async function loadRenewalsPage(batchId) {
+  const page = document.getElementById('page-renewals');
+  try {
+    _rnBatches = await supaFetch('renewal_batches?select=*&order=batch_id.desc') || [];
+  } catch (e) { page.querySelector('.rn-kpis').innerHTML = '<div class="ld-kpi">שגיאה בטעינת נתוני החידושים</div>'; return; }
+  if (!_rnBatches.length) { page.querySelector('.rn-kpis').innerHTML = '<div class="ld-kpi">אין עדיין נתוני חידושים. הם יופיעו אחרי הסנכרון הבא מסייטה.</div>'; return; }
+  const b = _rnBatches.find(x => x.batch_id === batchId) || _rnBatches[0];
+  _rnSel = b;
+  page.querySelectorAll('.rn-toggle').forEach(t => {
+    t.innerHTML = _rnBatches.map((x, i) => `<button class="ld-mbtn${x.batch_id === b.batch_id ? ' active' : ''}" onclick="loadRenewalsPage(${x.batch_id})">${rnLabel(x)}${i === 0 ? ' · הבא' : ''}</button>`).join('');
+  });
+  page.querySelector('.rn-upd').textContent = b.updated_at ? '· עודכן ' + new Date(b.updated_at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  page.querySelector('.rn-title').textContent = 'חידושים — פגי תוקף ' + rnLabel(b).replace(/ \(\d+\)$/, '');
+  const pct = ldPct(b.closed, b.relevant);
+  const excluded = b.total - b.relevant;
+  page.querySelector('.rn-kpis').innerHTML =
+    `<div class="ld-kpi ld-click" onclick="rnList(null)"><div class="ld-kpi-lbl">חידושים רלוונטיים</div><div class="ld-kpi-num">${b.relevant}</div><div class="ld-kpi-sub">מתוך ${b.total} ברשימה · ${excluded} לא נספרו (כפול / לקוח קיים / שירות לקוחות)</div></div>` +
+    `<div class="ld-kpi ld-click" onclick="rnList(null,'sold')"><div class="ld-kpi-lbl">חודשו</div><div class="ld-kpi-num">${b.closed}</div><div class="ld-kpi-sub">נותרו ${b.relevant - b.closed} שלא חודשו</div></div>` +
+    `<div class="ld-kpi main ld-click" onclick="rnList(null)"><div class="ld-kpi-lbl">אחוז חידוש</div><div class="ld-kpi-num">${ldFmt(pct)}</div><div class="ld-kpi-sub">${b.closed} חודשו מתוך ${b.relevant} רלוונטיים</div></div>`;
+  const ag = Object.entries(b.by_agent || {}).map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) }))
+    .sort((x, y) => (x.n === 'לא שויך' || x.n === 'אחר') - (y.n === 'לא שויך' || y.n === 'אחר') || (y.p ?? -1) - (x.p ?? -1) || y.c - x.c);
+  page.querySelector('.rn-agents').innerHTML = '<table><thead><tr><th>נציג</th><th>חידושים שקיבל</th><th>חידש</th><th>אחוז חידוש אישי</th></tr></thead><tbody>' +
+    ag.map((a, i) => `<tr class="ld-click" onclick="rnList('${encodeURIComponent(a.n)}')"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${ldEsc(a.n)}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
+    `<tr style="font-weight:800"><td>סה"כ</td><td>${b.relevant}</td><td>${b.closed}</td><td>${ldFmt(pct)}</td></tr></tbody></table>`;
+  const ex = ['כפול', 'לקוח קיים', 'שירות לקוחות'];
+  const st = Object.entries(b.by_status || {}).sort((x, y) => (ex.includes(x[0].trim()) - ex.includes(y[0].trim())) || y[1] - x[1]);
+  const max = Math.max(1, ...st.map(x => x[1]));
+  page.querySelector('.rn-status').innerHTML = st.map(([n, v]) => `<div class="ld-row${ex.includes(n.trim()) ? '" style="opacity:.55' : ''}"><div class="nm">${ldEsc(n)}${ex.includes(n.trim()) ? ' <span class="ld-note">(לא נספר)</span>' : ''}</div><div class="tr"><b style="width:${Math.round(v / max * 100)}%"></b></div><div class="vl">${v}</div></div>`).join('');
+}
+function rnList(agentEnc, filter) {
+  if (!_rnSel) return;
+  const agent = agentEnc ? decodeURIComponent(agentEnc) : null;
+  const items = (_rnSel.list || []).filter(x => !agent || x.a === agent).map(x => Object.assign({}, x, { c: x.s === 'נמכר' ? 1 : 0 }));
+  ldShowList((agent ? 'חידושים של ' + agent : 'כל החידושים') + ' — ' + rnLabel(_rnSel).replace(/ \(\d+\)$/, ''), items, 'renew');
+  if (filter) ldListSet(filter);
+}
 
 /* ── HISTORICAL EDIT ── */
 function openEditHistory() {
