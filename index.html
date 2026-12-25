@@ -3654,9 +3654,6 @@ function ldMonthLabel(o) { const d = ldMonthDate(o); return o === 0 ? 'החוד�
 function ldShift(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 async function loadLeadsPage(monthOffset) {
   monthOffset = monthOffset || 0;
-  document.querySelectorAll('#page-leads .ld-toggle').forEach(t => {
-    t.innerHTML = [0, -1, -2, -3].map(o => `<button class="ld-mbtn${o === monthOffset ? ' active' : ''}" data-m="${o}" onclick="loadLeadsPage(${o})">${ldMonthBtn(o)}</button>`).join('');
-  });
   const page = document.getElementById('page-leads');
   try {
     const now = new Date();
@@ -3669,6 +3666,13 @@ async function loadLeadsPage(monthOffset) {
   const rows = _ldRows || [];
   const now = new Date();
   const today = localDateStr(now);
+  // Month buttons: current month + any earlier month that has data (saved snapshots)
+  const monthsWithData = new Set(rows.map(r => r.date.slice(0, 7)));
+  const offs = [];
+  for (let o = 0; o >= -11; o--) { const k = localDateStr(new Date(now.getFullYear(), now.getMonth() + o, 1)).slice(0, 7); if (o === 0 || monthsWithData.has(k)) offs.push(o); }
+  document.querySelectorAll('#page-leads .ld-toggle').forEach(t => {
+    t.innerHTML = offs.map(o => `<button class="ld-mbtn${o === monthOffset ? ' active' : ''}" data-m="${o}" onclick="loadLeadsPage(${o})">${ldMonthBtn(o)}</button>`).join('');
+  });
   const upd = rows.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '');
   page.querySelector('.ld-upd').textContent = upd ? '· עודכן ' + new Date(upd).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }) : '';
 
