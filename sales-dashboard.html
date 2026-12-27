@@ -1203,6 +1203,10 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <div class="card-title" style="margin-bottom:10px">אחוז סגירה לפי נציגה <span class="ld-agents-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
     <div class="ld-agents"></div>
   </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">לידים וסגירה לפי מועדון / חברה <span class="ld-clubtbl-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
+    <div class="ld-clubtbl"></div>
+  </div>
   <div class="ld-sec-title">💡 תובנות <span class="ld-ins-sub"></span></div>
   <div class="card ld-weeks-card ld-insights"></div>
   <div class="ld-grid">
@@ -2059,6 +2063,10 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
   <div class="card ld-weeks-card">
     <div class="card-title" style="margin-bottom:10px">אחוז סגירה לפי נציגה <span class="ld-agents-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
     <div class="ld-agents"></div>
+  </div>
+  <div class="card ld-weeks-card">
+    <div class="card-title" style="margin-bottom:10px">לידים וסגירה לפי מועדון / חברה <span class="ld-clubtbl-sub" style="font-size:12px;font-weight:500;color:var(--text2)"></span></div>
+    <div class="ld-clubtbl"></div>
   </div>
   <div class="ld-sec-title">💡 תובנות <span class="ld-ins-sub"></span></div>
   <div class="card ld-weeks-card ld-insights"></div>
@@ -3643,6 +3651,7 @@ function updateTV() {
 
 /* ── LEADS & CLOSE RATE (data: daily_incoming_leads, synced from Seyata by the extension) ── */
 let _ldChart = null, _ldRows = null, _ldAgentMode = 'month', _ldAgentDay = null, _ldAgentFrom = null, _ldAgentTo = null, _ldAgentCtx = null;
+let _ldClubMode = 'month', _ldClubDay = null, _ldClubFrom = null, _ldClubTo = null;
 const LD_FIRST_LOCKED = '2026-12';   // from this month on, each month is frozen at month end
 function ldPct(c, l) { return l > 0 ? Math.round(c / l * 1000) / 10 : null; }
 function ldFmt(p) { return p === null ? '—' : p.toFixed(1).replace(/\.0$/, '') + '%'; }
@@ -3757,6 +3766,7 @@ async function loadLeadsPage(monthOffset) {
   days.forEach(d => { const ba = byDate[d] && byDate[d].by_agent; if (!ba) return; for (const [n, v] of Object.entries(ba)) { ag[n] = ag[n] || { l: 0, c: 0 }; ag[n].l += v.l; ag[n].c += v.c; } });
   _ldAgentCtx = { page, days, byDate, monthOffset };
   ldRenderAgents();
+  ldRenderClubs();
 
   // Weeks table (Sunday-based) for the chosen month
   const weeks = [];
@@ -3821,7 +3831,7 @@ function ldRenderAgents() {
     + daySel + rangeSel + '</div>';
   const noData = _ldAgentMode === 'day' ? 'אין נתונים לפי נציגה ליום הזה' : _ldAgentMode === 'range' ? 'אין נתונים לפי נציגה בטווח הזה' : 'אין עדיין נתונים לפי נציגה לתקופה הזו';
   const table = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
-    agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}${scopeTtl}'${dayArg})"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
+    agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}${scopeTtl}'${dayArg})"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${Math.min(100, a.p || 0)}%"></b></div></td></tr>`).join('') +
     (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים${scopeTtl}'${dayArg})" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
     '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">' + noData + '</div>';
   page.querySelector('.ld-agents').innerHTML = ctrl + table;
@@ -3829,6 +3839,66 @@ function ldRenderAgents() {
 function ldAgentMode(m) { _ldAgentMode = m; ldRenderAgents(); }
 function ldAgentDay(v) { _ldAgentDay = v; ldRenderAgents(); }
 function ldAgentRange(which, v) { if (which === 'from') _ldAgentFrom = v; else _ldAgentTo = v; ldRenderAgents(); }
+
+// Leads-by-club table (how many leads arrived / closed per club), with the same monthly / daily / range toggle.
+function ldRenderClubs() {
+  const ctx = _ldAgentCtx; if (!ctx) return;
+  const { page, days, byDate, monthOffset } = ctx;
+  const cont = page.querySelector('.ld-clubtbl'); if (!cont) return;
+  const todayStr = localDateStr(new Date());
+  const dsnap = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
+  const inpSt = 'font-size:12px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text)';
+  const dataDays = days.filter(d => byDate[d] && byDate[d].ins && byDate[d].ins.club);
+  const firstD = dataDays[0], lastD = dataDays[dataDays.length - 1];
+  if (_ldClubMode === 'day' && (!_ldClubDay || !dataDays.includes(_ldClubDay))) _ldClubDay = lastD || null;
+  if (_ldClubMode === 'range') {
+    if (!_ldClubFrom || _ldClubFrom < firstD || _ldClubFrom > lastD) _ldClubFrom = firstD || null;
+    if (!_ldClubTo || _ldClubTo < firstD || _ldClubTo > lastD) _ldClubTo = lastD || null;
+    if (_ldClubFrom && _ldClubTo && _ldClubFrom > _ldClubTo) { const t = _ldClubFrom; _ldClubFrom = _ldClubTo; _ldClubTo = t; }
+  }
+  let useDays;
+  if (_ldClubMode === 'day') useDays = _ldClubDay ? [_ldClubDay] : [];
+  else if (_ldClubMode === 'range') useDays = (_ldClubFrom && _ldClubTo) ? days.filter(d => d >= _ldClubFrom && d <= _ldClubTo) : [];
+  else useDays = days;
+  const obj = ldAgg(useDays, byDate, 'club');
+  let list = Object.entries(obj).map(([n, v]) => ({ n, l: v.l, c: v.c }));
+  const small = list.filter(x => x.l < 3 && x.n !== 'לא צוין');
+  list = list.filter(x => x.l >= 3 || x.n === 'לא צוין');
+  if (small.length) list.push({ n: 'אחר', names: small.map(x => x.n), l: small.reduce((s, x) => s + x.l, 0), c: small.reduce((s, x) => s + x.c, 0) });
+  list.forEach(x => x.p = ldPct(x.c, x.l));
+  list.sort((a, b) => ((a.n === 'לא צוין' || a.n === 'אחר') - (b.n === 'לא צוין' || b.n === 'אחר')) || b.l - a.l);
+  let dFrom = '', dTo = '', scopeTtl = '';
+  if (_ldClubMode === 'day' && _ldClubDay) { dFrom = dTo = _ldClubDay; scopeTtl = ' · ' + dsnap(_ldClubDay); }
+  else if (_ldClubMode === 'range' && _ldClubFrom && _ldClubTo) { dFrom = _ldClubFrom; dTo = _ldClubTo; scopeTtl = ' · ' + dsnap(_ldClubFrom) + '–' + dsnap(_ldClubTo); }
+  const dayArg = dFrom ? `,'${dFrom}','${dTo}'` : '';
+  let subTxt;
+  if (_ldClubMode === 'day') subTxt = _ldClubDay ? dsnap(_ldClubDay) + (_ldClubDay === todayStr ? ' (היום)' : '') : 'אין יום';
+  else if (_ldClubMode === 'range') subTxt = (_ldClubFrom && _ldClubTo) ? dsnap(_ldClubFrom) + ' – ' + dsnap(_ldClubTo) : 'בחר טווח';
+  else subTxt = ldMonthLabel(monthOffset);
+  const sub = page.querySelector('.ld-clubtbl-sub');
+  if (sub) sub.textContent = '· ' + subTxt + ', כמה לידים הגיעו וכמה נסגרו בכל מועדון';
+  const daySel = _ldClubMode === 'day'
+    ? `<select onchange="ldClubDay(this.value)" style="margin-inline-start:6px;${inpSt}">`
+      + (dataDays.length ? dataDays.slice().reverse().map(d => `<option value="${d}"${d === _ldClubDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
+      + '</select>'
+    : '';
+  const rangeSel = (_ldClubMode === 'range' && dataDays.length)
+    ? `<span style="font-size:12px;color:var(--text2)">מ־</span><input type="date" value="${_ldClubFrom || ''}" min="${firstD}" max="${lastD}" onchange="ldClubRange('from',this.value)" style="${inpSt}"><span style="font-size:12px;color:var(--text2)">עד</span><input type="date" value="${_ldClubTo || ''}" min="${firstD}" max="${lastD}" onchange="ldClubRange('to',this.value)" style="${inpSt}">`
+    : '';
+  const ctrl = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">'
+    + `<button class="ld-mbtn${_ldClubMode === 'month' ? ' active' : ''}" onclick="ldClubMode('month')">חודשי</button>`
+    + `<button class="ld-mbtn${_ldClubMode === 'day' ? ' active' : ''}" onclick="ldClubMode('day')">יומי</button>`
+    + `<button class="ld-mbtn${_ldClubMode === 'range' ? ' active' : ''}" onclick="ldClubMode('range')">טווח תאריכים</button>`
+    + daySel + rangeSel + '</div>';
+  const noData = _ldClubMode === 'day' ? 'אין נתונים לפי מועדון ליום הזה' : _ldClubMode === 'range' ? 'אין נתונים לפי מועדון בטווח הזה' : 'אין עדיין נתונים לפי מועדון לתקופה הזו';
+  const table = list.length ? '<table><thead><tr><th>מועדון / חברה</th><th>לידים שהגיעו</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
+    list.map(x => `<tr class="ld-click" onclick="ldListDim('k','${encodeURIComponent(JSON.stringify(x.names || [x.n]))}','לידים — ${ldEsc(x.n).replace(/'/g, '')}${scopeTtl}'${dayArg})"${x.n === 'לא צוין' || x.n === 'אחר' ? ' style="color:var(--text2)"' : ''}><td>${ldEsc(x.n)}</td><td>${x.l}</td><td>${x.c}</td><td><span class="ld-pct">${ldFmt(x.p)}</span><div class="ld-bar"><b style="width:${Math.min(100, x.p || 0)}%"></b></div></td></tr>`).join('') +
+    '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">' + noData + '</div>';
+  cont.innerHTML = ctrl + table;
+}
+function ldClubMode(m) { _ldClubMode = m; ldRenderClubs(); }
+function ldClubDay(v) { _ldClubDay = v; ldRenderClubs(); }
+function ldClubRange(which, v) { if (which === 'from') _ldClubFrom = v; else _ldClubTo = v; ldRenderClubs(); }
 
 /* ── LEADS INSIGHTS (data: daily_incoming_leads.ins, synced from Seyata) ── */
 let _ldHourChart = null;
