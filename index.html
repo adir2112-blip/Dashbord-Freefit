@@ -3642,7 +3642,7 @@ function updateTV() {
 
 
 /* ── LEADS & CLOSE RATE (data: daily_incoming_leads, synced from Seyata by the extension) ── */
-let _ldChart = null, _ldRows = null;
+let _ldChart = null, _ldRows = null, _ldAgentMode = 'month', _ldAgentDay = null, _ldAgentFrom = null, _ldAgentTo = null, _ldAgentCtx = null;
 const LD_FIRST_LOCKED = '2026-12';   // from this month on, each month is frozen at month end
 function ldPct(c, l) { return l > 0 ? Math.round(c / l * 1000) / 10 : null; }
 function ldFmt(p) { return p === null ? '—' : p.toFixed(1).replace(/\.0$/, '') + '%'; }
@@ -3751,16 +3751,12 @@ async function loadLeadsPage(monthOffset) {
   ldNote.style.display = mKey < LD_FIRST_LOCKED ? 'block' : 'none';
   ldNote.textContent = '⚠️ ' + ldMonthName(monthOffset) + ' חושב לפי המצב בסייטה ב-24.12 ולא בסוף החודש, לכן האחוז גבוה ממה שהיה בפועל (לידים שעברו אחר כך ל"מבוטל בעקבות רשומה חדשה" יצאו מהספירה). מדצמבר כל חודש ננעל בסופו.';
 
-  // Per-agent close rate for the chosen month
+  // Monthly per-agent aggregate — used by the insights below. The visible table is rendered by
+  // ldRenderAgents(), which supports a monthly/daily toggle.
   const ag = {};
   days.forEach(d => { const ba = byDate[d] && byDate[d].by_agent; if (!ba) return; for (const [n, v] of Object.entries(ba)) { ag[n] = ag[n] || { l: 0, c: 0 }; ag[n].l += v.l; ag[n].c += v.c; } });
-  const agList = Object.entries(ag).filter(([n]) => n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || b.c - a.c);
-  const other = ag['אחר'];
-  page.querySelector('.ld-agents-sub').textContent = '· ' + (ldMonthLabel(monthOffset)) + ', מתוך הלידים שקיבלה כל נציגה';
-  page.querySelector('.ld-agents').innerHTML = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
-    agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}')"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
-    (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים')" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
-    '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">אין עדיין נתונים לפי נציגה לתקופה הזו</div>';
+  _ldAgentCtx = { page, days, byDate, monthOffset };
+  ldRenderAgents();
 
   // Weeks table (Sunday-based) for the chosen month
   const weeks = [];
@@ -3776,6 +3772,63 @@ async function loadLeadsPage(monthOffset) {
     `<tr style="font-weight:800"><td>סה"כ ${ldMonthLabel(monthOffset)}</td><td>${tot.l}</td><td>${tot.c}</td><td>${ldFmt(ldPct(tot.c, tot.l))}</td></tr></tbody></table>`;
   ldRenderInsights(page, days, byDate, monthOffset, ag);
 }
+
+// Per-agent close-rate table with a monthly / daily / date-range toggle.
+function ldRenderAgents() {
+  const ctx = _ldAgentCtx; if (!ctx) return;
+  const { page, days, byDate, monthOffset } = ctx;
+  const todayStr = localDateStr(new Date());
+  const dsnap = d => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
+  const inpSt = 'font-size:12px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text)';
+  const dataDays = days.filter(d => byDate[d] && byDate[d].by_agent && Object.keys(byDate[d].by_agent).length);
+  const firstD = dataDays[0], lastD = dataDays[dataDays.length - 1];
+  if (_ldAgentMode === 'day' && (!_ldAgentDay || !dataDays.includes(_ldAgentDay))) _ldAgentDay = lastD || null;
+  if (_ldAgentMode === 'range') {
+    if (!_ldAgentFrom || _ldAgentFrom < firstD || _ldAgentFrom > lastD) _ldAgentFrom = firstD || null;
+    if (!_ldAgentTo || _ldAgentTo < firstD || _ldAgentTo > lastD) _ldAgentTo = lastD || null;
+    if (_ldAgentFrom && _ldAgentTo && _ldAgentFrom > _ldAgentTo) { const t = _ldAgentFrom; _ldAgentFrom = _ldAgentTo; _ldAgentTo = t; }
+  }
+  let useDays;
+  if (_ldAgentMode === 'day') useDays = _ldAgentDay ? [_ldAgentDay] : [];
+  else if (_ldAgentMode === 'range') useDays = (_ldAgentFrom && _ldAgentTo) ? days.filter(d => d >= _ldAgentFrom && d <= _ldAgentTo) : [];
+  else useDays = days;
+  const ag = {};
+  useDays.forEach(d => { const ba = byDate[d] && byDate[d].by_agent; if (!ba) return; for (const [n, v] of Object.entries(ba)) { ag[n] = ag[n] || { l: 0, c: 0 }; ag[n].l += v.l; ag[n].c += v.c; } });
+  const agList = Object.entries(ag).filter(([n]) => n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || b.c - a.c);
+  const other = ag['אחר'];
+  let dFrom = '', dTo = '', scopeTtl = '';
+  if (_ldAgentMode === 'day' && _ldAgentDay) { dFrom = dTo = _ldAgentDay; scopeTtl = ' · ' + dsnap(_ldAgentDay); }
+  else if (_ldAgentMode === 'range' && _ldAgentFrom && _ldAgentTo) { dFrom = _ldAgentFrom; dTo = _ldAgentTo; scopeTtl = ' · ' + dsnap(_ldAgentFrom) + '–' + dsnap(_ldAgentTo); }
+  const dayArg = dFrom ? `,'${dFrom}','${dTo}'` : '';
+  let subTxt;
+  if (_ldAgentMode === 'day') subTxt = _ldAgentDay ? dsnap(_ldAgentDay) + (_ldAgentDay === todayStr ? ' (היום)' : '') : 'אין יום';
+  else if (_ldAgentMode === 'range') subTxt = (_ldAgentFrom && _ldAgentTo) ? dsnap(_ldAgentFrom) + ' – ' + dsnap(_ldAgentTo) : 'בחר טווח';
+  else subTxt = ldMonthLabel(monthOffset);
+  const sub = page.querySelector('.ld-agents-sub');
+  if (sub) sub.textContent = '· ' + subTxt + ', מתוך הלידים שקיבלה כל נציגה';
+  const daySel = _ldAgentMode === 'day'
+    ? `<select onchange="ldAgentDay(this.value)" style="margin-inline-start:6px;${inpSt}">`
+      + (dataDays.length ? dataDays.slice().reverse().map(d => `<option value="${d}"${d === _ldAgentDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
+      + '</select>'
+    : '';
+  const rangeSel = (_ldAgentMode === 'range' && dataDays.length)
+    ? `<span style="font-size:12px;color:var(--text2)">מ־</span><input type="date" value="${_ldAgentFrom || ''}" min="${firstD}" max="${lastD}" onchange="ldAgentRange('from',this.value)" style="${inpSt}"><span style="font-size:12px;color:var(--text2)">עד</span><input type="date" value="${_ldAgentTo || ''}" min="${firstD}" max="${lastD}" onchange="ldAgentRange('to',this.value)" style="${inpSt}">`
+    : '';
+  const ctrl = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">'
+    + `<button class="ld-mbtn${_ldAgentMode === 'month' ? ' active' : ''}" onclick="ldAgentMode('month')">חודשי</button>`
+    + `<button class="ld-mbtn${_ldAgentMode === 'day' ? ' active' : ''}" onclick="ldAgentMode('day')">יומי</button>`
+    + `<button class="ld-mbtn${_ldAgentMode === 'range' ? ' active' : ''}" onclick="ldAgentMode('range')">טווח תאריכים</button>`
+    + daySel + rangeSel + '</div>';
+  const noData = _ldAgentMode === 'day' ? 'אין נתונים לפי נציגה ליום הזה' : _ldAgentMode === 'range' ? 'אין נתונים לפי נציגה בטווח הזה' : 'אין עדיין נתונים לפי נציגה לתקופה הזו';
+  const table = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
+    agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}${scopeTtl}'${dayArg})"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${a.p || 0}%"></b></div></td></tr>`).join('') +
+    (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים${scopeTtl}'${dayArg})" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
+    '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">' + noData + '</div>';
+  page.querySelector('.ld-agents').innerHTML = ctrl + table;
+}
+function ldAgentMode(m) { _ldAgentMode = m; ldRenderAgents(); }
+function ldAgentDay(v) { _ldAgentDay = v; ldRenderAgents(); }
+function ldAgentRange(which, v) { if (which === 'from') _ldAgentFrom = v; else _ldAgentTo = v; ldRenderAgents(); }
 
 /* ── LEADS INSIGHTS (data: daily_incoming_leads.ins, synced from Seyata) ── */
 let _ldHourChart = null;
@@ -3887,9 +3940,9 @@ function ldCollect(fromD, toD, pred) {
   return out.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
 }
 function ldListRange(fromD, toD, title) { ldShowList(title, ldCollect(fromD, toD)); }
-function ldListDim(field, names, title) {
+function ldListDim(field, names, title, fromD, toD) {
   const set = new Set(JSON.parse(decodeURIComponent(names)).map(n => n === 'לא צוין' ? '' : n));
-  const a = _ldDays[0], b = _ldDays[_ldDays.length - 1];
+  const a = fromD || _ldDays[0], b = toD || _ldDays[_ldDays.length - 1];
   ldShowList(title, ldCollect(a, b, x => set.has(x[field] || '')));
 }
 function ldShowList(title, items, mode) {
