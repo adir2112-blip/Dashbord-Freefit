@@ -3830,9 +3830,12 @@ function ldRenderAgents() {
     + `<button class="ld-mbtn${_ldAgentMode === 'range' ? ' active' : ''}" onclick="ldAgentMode('range')">טווח תאריכים</button>`
     + daySel + rangeSel + '</div>';
   const noData = _ldAgentMode === 'day' ? 'אין נתונים לפי נציגה ליום הזה' : _ldAgentMode === 'range' ? 'אין נתונים לפי נציגה בטווח הזה' : 'אין עדיין נתונים לפי נציגה לתקופה הזו';
+  const agTotL = agList.reduce((s, a) => s + a.l, 0) + (other ? other.l : 0);
+  const agTotC = agList.reduce((s, a) => s + a.c, 0) + (other ? other.c : 0);
   const table = agList.length ? '<table><thead><tr><th>נציגה</th><th>לידים שקיבלה</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
     agList.map((a, i) => `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify([a.n]))}','לידים של ${a.n}${scopeTtl}'${dayArg})"${i === 0 && a.p !== null ? ' style="background:color-mix(in srgb,var(--gold) 18%,transparent)"' : ''}><td>${i === 0 && a.p !== null ? '🏆 ' : ''}${a.n}</td><td>${a.l}</td><td>${a.c}</td><td><span class="ld-pct">${ldFmt(a.p)}</span><div class="ld-bar"><b style="width:${Math.min(100, a.p || 0)}%"></b></div></td></tr>`).join('') +
     (other ? `<tr class="ld-click" onclick="ldListDim('a','${encodeURIComponent(JSON.stringify(['אחר']))}','לידים של נציגים אחרים${scopeTtl}'${dayArg})" style="color:var(--text2)"><td>נציגים אחרים</td><td>${other.l}</td><td>${other.c}</td><td>${ldFmt(ldPct(other.c, other.l))}</td></tr>` : '') +
+    `<tr style="font-weight:800;border-top:2px solid var(--line)"><td>סה"כ</td><td>${agTotL}</td><td>${agTotC}</td><td>${ldFmt(ldPct(agTotC, agTotL))}</td></tr>` +
     '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">' + noData + '</div>';
   page.querySelector('.ld-agents').innerHTML = ctrl + table;
 }
@@ -3891,8 +3894,10 @@ function ldRenderClubs() {
     + `<button class="ld-mbtn${_ldClubMode === 'range' ? ' active' : ''}" onclick="ldClubMode('range')">טווח תאריכים</button>`
     + daySel + rangeSel + '</div>';
   const noData = _ldClubMode === 'day' ? 'אין נתונים לפי מועדון ליום הזה' : _ldClubMode === 'range' ? 'אין נתונים לפי מועדון בטווח הזה' : 'אין עדיין נתונים לפי מועדון לתקופה הזו';
+  const clTotL = list.reduce((s, x) => s + x.l, 0), clTotC = list.reduce((s, x) => s + x.c, 0);
   const table = list.length ? '<table><thead><tr><th>מועדון / חברה</th><th>לידים שהגיעו</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>' +
     list.map(x => `<tr class="ld-click" onclick="ldListDim('k','${encodeURIComponent(JSON.stringify(x.names || [x.n]))}','לידים — ${ldEsc(x.n).replace(/'/g, '')}${scopeTtl}'${dayArg})"${x.n === 'לא צוין' || x.n === 'אחר' ? ' style="color:var(--text2)"' : ''}><td>${ldEsc(x.n)}</td><td>${x.l}</td><td>${x.c}</td><td><span class="ld-pct">${ldFmt(x.p)}</span><div class="ld-bar"><b style="width:${Math.min(100, x.p || 0)}%"></b></div></td></tr>`).join('') +
+    `<tr style="font-weight:800;border-top:2px solid var(--line)"><td>סה"כ</td><td>${clTotL}</td><td>${clTotC}</td><td>${ldFmt(ldPct(clTotC, clTotL))}</td></tr>` +
     '</tbody></table>' : '<div style="color:var(--text2);font-size:14px">' + noData + '</div>';
   cont.innerHTML = ctrl + table;
 }
