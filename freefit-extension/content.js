@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://fmejfxejsrmjvexfizgj.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtZWpmeGVqc3JtanZleGZpemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNjA1MjQsImV4cCI6MjA5MTkzNjUyNH0.A8Eu-3Uj-i06U0DsDt-pbGu1tQJXdjZaTyz797PsOEU';
+const SUPABASE_URL = 'https://cyabqvtdfskxhxxtlrge.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5YWJxdnRkZnNreGh4eHRscmdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzg5NzcsImV4cCI6MjExMzk1NDk3N30.70HVh8AhBYEvagEy9YdT2XqOvE84edWtFtldiboLAbA';
 const SEYATA_BASE = 'https://syatacrm.co.il/S-TCFreeFit';
 const SEYATA_AGENT_MAP = {
   '1765965703808025': 'נטלי לוי',

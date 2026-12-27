@@ -2414,8 +2414,8 @@ function localDateStr(d) {
 }
 
 /* ── SUPABASE CONFIG ── */
-const SUPA_URL = 'https://fmejfxejsrmjvexfizgj.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZtZWpmeGVqc3JtanZleGZpemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNjA1MjQsImV4cCI6MjA5MTkzNjUyNH0.A8Eu-3Uj-i06U0DsDt-pbGu1tQJXdjZaTyz797PsOEU';
+const SUPA_URL = 'https://cyabqvtdfskxhxxtlrge.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5YWJxdnRkZnNreGh4eHRscmdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzg5NzcsImV4cCI6MjExMzk1NDk3N30.70HVh8AhBYEvagEy9YdT2XqOvE84edWtFtldiboLAbA';
 
 async function supaFetch(path, opts={}) {
   const method  = opts.method  || 'GET';
@@ -5340,7 +5340,7 @@ window.addEventListener('beforeunload', () => {
     // Use sendBeacon for reliable delivery on page close
     const payload = JSON.stringify(rows);
     navigator.sendBeacon && navigator.sendBeacon(
-      'https://fmejfxejsrmjvexfizgj.supabase.co/rest/v1/daily_stats',
+      'https://cyabqvtdfskxhxxtlrge.supabase.co/rest/v1/daily_stats',
       new Blob([payload], {type:'application/json'})
     );
   }
