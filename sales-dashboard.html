@@ -3783,6 +3783,20 @@ async function loadLeadsPage(monthOffset) {
   ldRenderInsights(page, days, byDate, monthOffset, ag);
 }
 
+// In the daily view a business day absorbs the Fri/Sat right before it (the team is off on the
+// weekend, so weekend leads are worked on the following day — mainly Sunday). Returns the day plus
+// any immediately-preceding weekend days that exist in the data.
+function ldWeekendRoll(sel) {
+  const out = [sel];
+  const x = new Date(sel + 'T12:00:00');
+  for (let k = 1; k <= 2; k++) {
+    const p = new Date(x); p.setDate(x.getDate() - k);
+    const wd = p.getDay();
+    if (wd === 5 || wd === 6) { const ds = localDateStr(p); if (_ldByDate[ds]) out.push(ds); } else break;
+  }
+  return out;
+}
+
 // Per-agent close-rate table with a monthly / daily / date-range toggle.
 function ldRenderAgents() {
   const ctx = _ldAgentCtx; if (!ctx) return;
@@ -3792,14 +3806,16 @@ function ldRenderAgents() {
   const inpSt = 'font-size:12px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text)';
   const dataDays = days.filter(d => byDate[d] && byDate[d].by_agent && Object.keys(byDate[d].by_agent).length);
   const firstD = dataDays[0], lastD = dataDays[dataDays.length - 1];
-  if (_ldAgentMode === 'day' && (!_ldAgentDay || !dataDays.includes(_ldAgentDay))) _ldAgentDay = lastD || null;
+  const bizDays = dataDays.filter(d => { const wd = new Date(d + 'T12:00:00').getDay(); return wd !== 5 && wd !== 6; });
+  const selDays = bizDays.length ? bizDays : dataDays;
+  if (_ldAgentMode === 'day' && (!_ldAgentDay || !selDays.includes(_ldAgentDay))) _ldAgentDay = selDays.length ? selDays[selDays.length - 1] : null;
   if (_ldAgentMode === 'range') {
     if (!_ldAgentFrom || _ldAgentFrom < firstD || _ldAgentFrom > lastD) _ldAgentFrom = firstD || null;
     if (!_ldAgentTo || _ldAgentTo < firstD || _ldAgentTo > lastD) _ldAgentTo = lastD || null;
     if (_ldAgentFrom && _ldAgentTo && _ldAgentFrom > _ldAgentTo) { const t = _ldAgentFrom; _ldAgentFrom = _ldAgentTo; _ldAgentTo = t; }
   }
   let useDays;
-  if (_ldAgentMode === 'day') useDays = _ldAgentDay ? [_ldAgentDay] : [];
+  if (_ldAgentMode === 'day') useDays = _ldAgentDay ? ldWeekendRoll(_ldAgentDay) : [];
   else if (_ldAgentMode === 'range') useDays = (_ldAgentFrom && _ldAgentTo) ? days.filter(d => d >= _ldAgentFrom && d <= _ldAgentTo) : [];
   else useDays = days;
   const ag = {};
@@ -3807,18 +3823,18 @@ function ldRenderAgents() {
   const agList = Object.entries(ag).filter(([n]) => n !== 'אחר').map(([n, v]) => ({ n, l: v.l, c: v.c, p: ldPct(v.c, v.l) })).sort((a, b) => (b.p ?? -1) - (a.p ?? -1) || b.c - a.c);
   const other = ag['אחר'];
   let dFrom = '', dTo = '', scopeTtl = '';
-  if (_ldAgentMode === 'day' && _ldAgentDay) { dFrom = dTo = _ldAgentDay; scopeTtl = ' · ' + dsnap(_ldAgentDay); }
+  if (_ldAgentMode === 'day' && _ldAgentDay) { dFrom = useDays.reduce((a, b) => a < b ? a : b, _ldAgentDay); dTo = _ldAgentDay; scopeTtl = ' · ' + dsnap(_ldAgentDay) + (useDays.length > 1 ? ' +ו׳-ש׳' : ''); }
   else if (_ldAgentMode === 'range' && _ldAgentFrom && _ldAgentTo) { dFrom = _ldAgentFrom; dTo = _ldAgentTo; scopeTtl = ' · ' + dsnap(_ldAgentFrom) + '–' + dsnap(_ldAgentTo); }
   const dayArg = dFrom ? `,'${dFrom}','${dTo}'` : '';
   let subTxt;
-  if (_ldAgentMode === 'day') subTxt = _ldAgentDay ? dsnap(_ldAgentDay) + (_ldAgentDay === todayStr ? ' (היום)' : '') : 'אין יום';
+  if (_ldAgentMode === 'day') subTxt = _ldAgentDay ? dsnap(_ldAgentDay) + (_ldAgentDay === todayStr ? ' (היום)' : '') + (useDays.length > 1 ? ' + שישי-שבת' : '') : 'אין יום';
   else if (_ldAgentMode === 'range') subTxt = (_ldAgentFrom && _ldAgentTo) ? dsnap(_ldAgentFrom) + ' – ' + dsnap(_ldAgentTo) : 'בחר טווח';
   else subTxt = ldMonthLabel(monthOffset);
   const sub = page.querySelector('.ld-agents-sub');
   if (sub) sub.textContent = '· ' + subTxt + ', מתוך הלידים שקיבלה כל נציגה';
   const daySel = _ldAgentMode === 'day'
     ? `<select onchange="ldAgentDay(this.value)" style="margin-inline-start:6px;${inpSt}">`
-      + (dataDays.length ? dataDays.slice().reverse().map(d => `<option value="${d}"${d === _ldAgentDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
+      + (selDays.length ? selDays.slice().reverse().map(d => `<option value="${d}"${d === _ldAgentDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
       + '</select>'
     : '';
   const rangeSel = (_ldAgentMode === 'range' && dataDays.length)
@@ -3853,14 +3869,16 @@ function ldRenderClubs() {
   const inpSt = 'font-size:12px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text)';
   const dataDays = days.filter(d => byDate[d] && byDate[d].ins && byDate[d].ins.club);
   const firstD = dataDays[0], lastD = dataDays[dataDays.length - 1];
-  if (_ldClubMode === 'day' && (!_ldClubDay || !dataDays.includes(_ldClubDay))) _ldClubDay = lastD || null;
+  const bizDays = dataDays.filter(d => { const wd = new Date(d + 'T12:00:00').getDay(); return wd !== 5 && wd !== 6; });
+  const selDays = bizDays.length ? bizDays : dataDays;
+  if (_ldClubMode === 'day' && (!_ldClubDay || !selDays.includes(_ldClubDay))) _ldClubDay = selDays.length ? selDays[selDays.length - 1] : null;
   if (_ldClubMode === 'range') {
     if (!_ldClubFrom || _ldClubFrom < firstD || _ldClubFrom > lastD) _ldClubFrom = firstD || null;
     if (!_ldClubTo || _ldClubTo < firstD || _ldClubTo > lastD) _ldClubTo = lastD || null;
     if (_ldClubFrom && _ldClubTo && _ldClubFrom > _ldClubTo) { const t = _ldClubFrom; _ldClubFrom = _ldClubTo; _ldClubTo = t; }
   }
   let useDays;
-  if (_ldClubMode === 'day') useDays = _ldClubDay ? [_ldClubDay] : [];
+  if (_ldClubMode === 'day') useDays = _ldClubDay ? ldWeekendRoll(_ldClubDay) : [];
   else if (_ldClubMode === 'range') useDays = (_ldClubFrom && _ldClubTo) ? days.filter(d => d >= _ldClubFrom && d <= _ldClubTo) : [];
   else useDays = days;
   const obj = ldAgg(useDays, byDate, 'club');
@@ -3871,18 +3889,18 @@ function ldRenderClubs() {
   list.forEach(x => x.p = ldPct(x.c, x.l));
   list.sort((a, b) => ((a.n === 'לא צוין' || a.n === 'אחר') - (b.n === 'לא צוין' || b.n === 'אחר')) || b.l - a.l);
   let dFrom = '', dTo = '', scopeTtl = '';
-  if (_ldClubMode === 'day' && _ldClubDay) { dFrom = dTo = _ldClubDay; scopeTtl = ' · ' + dsnap(_ldClubDay); }
+  if (_ldClubMode === 'day' && _ldClubDay) { dFrom = useDays.reduce((a, b) => a < b ? a : b, _ldClubDay); dTo = _ldClubDay; scopeTtl = ' · ' + dsnap(_ldClubDay) + (useDays.length > 1 ? ' +ו׳-ש׳' : ''); }
   else if (_ldClubMode === 'range' && _ldClubFrom && _ldClubTo) { dFrom = _ldClubFrom; dTo = _ldClubTo; scopeTtl = ' · ' + dsnap(_ldClubFrom) + '–' + dsnap(_ldClubTo); }
   const dayArg = dFrom ? `,'${dFrom}','${dTo}'` : '';
   let subTxt;
-  if (_ldClubMode === 'day') subTxt = _ldClubDay ? dsnap(_ldClubDay) + (_ldClubDay === todayStr ? ' (היום)' : '') : 'אין יום';
+  if (_ldClubMode === 'day') subTxt = _ldClubDay ? dsnap(_ldClubDay) + (_ldClubDay === todayStr ? ' (היום)' : '') + (useDays.length > 1 ? ' + שישי-שבת' : '') : 'אין יום';
   else if (_ldClubMode === 'range') subTxt = (_ldClubFrom && _ldClubTo) ? dsnap(_ldClubFrom) + ' – ' + dsnap(_ldClubTo) : 'בחר טווח';
   else subTxt = ldMonthLabel(monthOffset);
   const sub = page.querySelector('.ld-clubtbl-sub');
   if (sub) sub.textContent = '· ' + subTxt + ', כמה לידים הגיעו וכמה נסגרו בכל מועדון';
   const daySel = _ldClubMode === 'day'
     ? `<select onchange="ldClubDay(this.value)" style="margin-inline-start:6px;${inpSt}">`
-      + (dataDays.length ? dataDays.slice().reverse().map(d => `<option value="${d}"${d === _ldClubDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
+      + (selDays.length ? selDays.slice().reverse().map(d => `<option value="${d}"${d === _ldClubDay ? ' selected' : ''}>${dsnap(d)}${d === todayStr ? ' (היום)' : ''}</option>`).join('') : '<option>—</option>')
       + '</select>'
     : '';
   const rangeSel = (_ldClubMode === 'range' && dataDays.length)
