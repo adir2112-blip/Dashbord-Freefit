@@ -4941,6 +4941,7 @@ function checkMilestone(agentName, total) {
 }
 
 function playMilestoneSound() {
+  if (ffIsMuted()) return;
   const audio = document.getElementById('milestone_audio');
   if (!audio) return;
   audio.currentTime = 0;
@@ -4962,6 +4963,7 @@ let _salePopupTimer = null;
 let _milestonePopupTimer = null;
 
 function showAgentPhoto(agentName, type) {
+  if (ffIsMuted()) return;
   // type: 'sale' (5 sec) or 'milestone' (20 sec with dance)
   const photo = AGENT_PHOTOS[agentName];
   if (!photo) return;
@@ -5025,6 +5027,38 @@ function closeAgentPhoto() {
   const audio = document.getElementById('milestone_audio');
   if (audio) { audio.pause(); audio.currentTime = 0; }
 }
+
+/* ── Per-machine mute for the milestone sound + photo popup (stored in this browser only) ── */
+function ffIsMuted() { try { return localStorage.getItem('freefit_muted') === '1'; } catch (e) { return false; } }
+function ffUpdateMuteBtn() {
+  const b = document.getElementById('ff_mute_btn'); if (!b) return;
+  const m = ffIsMuted();
+  b.textContent = m ? '🔇' : '🔊';
+  b.title = m ? 'התראות מושתקות במחשב הזה — לחץ להפעלה' : 'התראות פעילות — לחץ להשתקה במחשב הזה';
+  b.style.opacity = m ? '0.55' : '1';
+}
+function ffSetMuted(m) {
+  try { localStorage.setItem('freefit_muted', m ? '1' : '0'); } catch (e) {}
+  if (m) {
+    const a = document.getElementById('milestone_audio'); if (a) { a.pause(); a.currentTime = 0; }
+    const p = document.getElementById('agent_photo_popup'); if (p) p.remove();
+  }
+  ffUpdateMuteBtn();
+}
+function ffToggleMute() { ffSetMuted(!ffIsMuted()); }
+function ffEnsureMuteBtn() {
+  if (!document.getElementById('ff_mute_btn')) {
+    const b = document.createElement('button');
+    b.id = 'ff_mute_btn';
+    b.setAttribute('onclick', 'ffToggleMute()');
+    b.setAttribute('aria-label', 'השתקת התראות');
+    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9996;width:46px;height:46px;border-radius:50%;border:1px solid var(--line,#334155);background:var(--card,#1f2937);color:var(--text,#fff);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;';
+    document.body.appendChild(b);
+  }
+  ffUpdateMuteBtn();
+}
+if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', ffEnsureMuteBtn);
+else ffEnsureMuteBtn();
 
 /* ── AGENTS FROM SUPABASE ── */
 async function loadAgents() {
