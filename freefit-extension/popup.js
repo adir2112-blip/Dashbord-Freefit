@@ -53,8 +53,25 @@ async function syncCX() {
   }, 4000);
 }
 
+function loadBackfill() {
+  chrome.storage.local.get(['backfillStatus', 'backfillError'], d => {
+    document.getElementById('bfStatus').textContent = d.backfillStatus || '—';
+    document.getElementById('bfError').textContent = d.backfillError ? '❌ ' + d.backfillError : '';
+  });
+}
+
+function runBackfill() {
+  if (!confirm('לגבות היסטוריה מסייטה?\nלידים מינואר 2026 + כל החידושים — ייקח כמה דקות.\nודא שאתה מחובר לסייטה בדפדפן.\n\nבטוח להריץ שוב אם נעצר באמצע.')) return;
+  document.getElementById('btnBackfill').textContent = '⏳ מגבה... (אפשר לסגור)';
+  chrome.runtime.sendMessage({ action: 'backfill', from: '2026-01-01' }, () => {});
+  setTimeout(() => { document.getElementById('btnBackfill').textContent = '🗄️ גבה היסטוריה מסייטה'; }, 3000);
+}
+
 document.getElementById('btnSeyata').addEventListener('click', syncSeyata);
 document.getElementById('btnCX').addEventListener('click', syncCX);
+document.getElementById('btnBackfill').addEventListener('click', runBackfill);
 
 loadStatus();
+loadBackfill();
 setInterval(loadStatus, 3000);
+setInterval(loadBackfill, 1500);

@@ -365,11 +365,17 @@ async function seyataJson(query) {
 }
 
 async function syncIncomingLeads() {
+  // Daily sync: only the current month is written. A month is "locked" once it ends:
+  // its last sync (last working day) stays as the month-end snapshot.
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), 1);
+  return syncLeadsRange(from, now);
+}
+// Core sync for an arbitrary [from, to] range. Used by the daily sync (current month)
+// and by the one-time historical backfill (called month-by-month).
+async function syncLeadsRange(from, to) {
   try {
-    const now = new Date();
-    // Only the current month is written. A month is "locked" once it ends: its last sync
-    // (last working day) stays as the month-end snapshot, like the Seyata cards showed then.
-    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const now = to;
     const ymd = d => localDateStr(d).replace(/-/g, '');
     const range = 'sr_CreationDate.gte=' + ymd(from) + '&sr_CreationDate.lte=' + ymd(now);
 
@@ -473,7 +479,7 @@ async function syncIncomingLeads() {
 // Relevant = every status except כפול (8), לקוח קיים (9), שירות לקוחות (10); closed = נמכר (2).
 const RENEWALS_BOARD = '94a97252-85fe-4023-9077-9267b6613497';
 const RENEWAL_EXCLUDED_STATUS = [8, 9, 10];
-async function syncRenewals() {
+async function syncRenewals(opts) {
   try {
     const get = async path => {
       const res = await fetch(SEYATA_BASE + '/api/' + path, { credentials: 'include' });
@@ -485,7 +491,8 @@ async function syncRenewals() {
     (await get('info_components?ic_board_ID=' + RENEWALS_BOARD)).forEach(c => (c.ic_where || []).forEach(w => {
       if (w.key === 'importName' && Array.isArray(w.value)) w.value.forEach(v => { if (v && v.id) batches[v.id] = String(v.caption || '').trim(); });
     }));
-    const ids = Object.keys(batches).map(Number).sort((a, b) => b - a).slice(0, 3);
+    const allIds = Object.keys(batches).map(Number).sort((a, b) => b - a);
+    const ids = (opts && opts.all) ? allIds : allIds.slice(0, 3);
     const agentName = {};
     (await get('sr_Sub_Treatment?_limit=500')).forEach(a => {
       const n = String(a.sst_Description || '').trim();
@@ -529,6 +536,44 @@ async function syncRenewals() {
     console.warn('[FreeFit] Renewals sync failed:', e.message);
   }
 }
+
+// ── One-time historical backfill (triggered from the extension popup) ──
+// Pulls past months from Seyata into daily_incoming_leads (leads/close-rate/club)
+// and all renewal batches into renewal_batches. Idempotent: safe to re-run / resume.
+async function setBF(status, extra) {
+  await chrome.storage.local.set(Object.assign({ backfillStatus: status, backfillTs: Date.now() }, extra || {}));
+}
+async function backfillLeads(startYmd) {
+  const start = new Date((startYmd || '2026-01-01') + 'T12:00:00');
+  const now = new Date();
+  const months = [];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cur <= now) { months.push(new Date(cur)); cur.setMonth(cur.getMonth() + 1); }
+  let done = 0;
+  for (const mStart of months) {
+    const mEnd = new Date(mStart.getFullYear(), mStart.getMonth() + 1, 0);
+    const to = mEnd > now ? now : mEnd;
+    await setBF('לידים ' + localDateStr(mStart).slice(0, 7) + ' (' + (done + 1) + '/' + months.length + ')');
+    try { await syncLeadsRange(mStart, to); } catch (e) { console.warn('[FreeFit] backfill leads', localDateStr(mStart), e.message); }
+    done++;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+async function runBackfill(fromYmd) {
+  try {
+    await chrome.storage.local.set({ backfillError: '', backfillDone: 0 });
+    await setBF('מתחיל…');
+    await backfillLeads(fromYmd || '2026-01-01');
+    await setBF('חידושים…');
+    try { await syncRenewals({ all: true }); } catch (e) { console.warn('[FreeFit] backfill renewals', e.message); }
+    await setBF('✅ הסתיים', { backfillDone: Date.now() });
+  } catch (e) {
+    await setBF('❌ שגיאה', { backfillError: String((e && e.message) || e) });
+  }
+}
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.action === 'backfill') { runBackfill(msg.from); sendResponse({ started: true }); return true; }
+});
 
 // Leads sync runs only Sun–Thu 09:00–18:59, at most once an hour (to keep Supabase traffic low)
 async function maybeSyncIncomingLeads() {
