@@ -917,6 +917,26 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     </div>
   </div>
 
+  <div class="card" id="ff_team_card" style="margin-bottom:1.5rem;padding:0;overflow:hidden;">
+    <div style="padding:1rem 1.25rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div class="card-title">סיכום צוות — מגמה</div>
+        <div class="card-sub" id="ff_team_sub">מכירות ואחוז סגירה לפי נציג, ממקור סייטה</div>
+      </div>
+      <div style="display:flex;gap:6px;background:var(--bg2);border-radius:99px;padding:3px;">
+        <button id="ff_team_btn_month" onclick="ffTeamSetMode('month')" style="padding:5px 16px;font-size:13px;font-weight:600;border:none;border-radius:99px;cursor:pointer;background:var(--bg);color:var(--text);">חודשי</button>
+        <button id="ff_team_btn_day" onclick="ffTeamSetMode('day')" style="padding:5px 16px;font-size:13px;font-weight:600;border:none;border-radius:99px;cursor:pointer;background:transparent;color:var(--text3);">יומי</button>
+      </div>
+    </div>
+    <div id="ff_team_loading" style="text-align:center;padding:2rem;color:var(--text3);font-size:13px;">טוען…</div>
+    <div id="ff_team_body" style="display:none;">
+      <div style="padding:1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);">כמות מכירות לפי נציג</div>
+      <div style="overflow-x:auto;"><table id="ff_team_sales" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה לפי נציג</div>
+      <div style="overflow-x:auto;"><table id="ff_team_close" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
+    </div>
+  </div>
+
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:1.5rem;">
     <div>
       <label style="font-size:11px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px;">נציג</label>
@@ -1778,6 +1798,26 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     </div>
   </div>
 
+  <div class="card" id="ff_team_card" style="margin-bottom:1.5rem;padding:0;overflow:hidden;">
+    <div style="padding:1rem 1.25rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div class="card-title">סיכום צוות — מגמה</div>
+        <div class="card-sub" id="ff_team_sub">מכירות ואחוז סגירה לפי נציג, ממקור סייטה</div>
+      </div>
+      <div style="display:flex;gap:6px;background:var(--bg2);border-radius:99px;padding:3px;">
+        <button id="ff_team_btn_month" onclick="ffTeamSetMode('month')" style="padding:5px 16px;font-size:13px;font-weight:600;border:none;border-radius:99px;cursor:pointer;background:var(--bg);color:var(--text);">חודשי</button>
+        <button id="ff_team_btn_day" onclick="ffTeamSetMode('day')" style="padding:5px 16px;font-size:13px;font-weight:600;border:none;border-radius:99px;cursor:pointer;background:transparent;color:var(--text3);">יומי</button>
+      </div>
+    </div>
+    <div id="ff_team_loading" style="text-align:center;padding:2rem;color:var(--text3);font-size:13px;">טוען…</div>
+    <div id="ff_team_body" style="display:none;">
+      <div style="padding:1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);">כמות מכירות לפי נציג</div>
+      <div style="overflow-x:auto;"><table id="ff_team_sales" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה לפי נציג</div>
+      <div style="overflow-x:auto;"><table id="ff_team_close" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
+    </div>
+  </div>
+
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:1.5rem;">
     <div>
       <label style="font-size:11px;font-weight:600;color:var(--text3);display:block;margin-bottom:5px;">נציג</label>
@@ -2377,7 +2417,7 @@ function doSwitchTab(tab) {
   else if (tab === 'stats') {
     // Save then load
     clearTimeout(_supaDebounce);
-    saveToday().then(() => { refreshAgentSelect(); loadStats(); }).catch(() => { refreshAgentSelect(); loadStats(); });
+    saveToday().then(() => { refreshAgentSelect(); loadStats(); ffTeamSetMode(_ffTeamMode); }).catch(() => { refreshAgentSelect(); loadStats(); ffTeamSetMode(_ffTeamMode); });
   }
   else if (tab === 'weekly') {
     // Save then load weekly
@@ -4768,6 +4808,143 @@ function showSeyataSyncResult(success, msg) {
   toast._timer = setTimeout(() => toast.style.opacity = '0', 5000);
 }
 
+
+/* ── TEAM SUMMARY (stats page): sales qty + close-rate per agent × month/day, from accumulated Seyata data ── */
+let _ffTeamMode = 'month', _ffTeamLeads = [];
+function ffTeamSetMode(m){
+  _ffTeamMode = m;
+  const bm=document.getElementById('ff_team_btn_month'), bd=document.getElementById('ff_team_btn_day');
+  if(bm&&bd){
+    const base='padding:5px 16px;font-size:13px;font-weight:600;border:none;border-radius:99px;cursor:pointer;';
+    bm.style.cssText=base+(m==='month'?'background:var(--bg);color:var(--text);':'background:transparent;color:var(--text3);');
+    bd.style.cssText=base+(m==='day'?'background:var(--bg);color:var(--text);':'background:transparent;color:var(--text3);');
+  }
+  ffTeamSummary();
+}
+function ffTeamMonLabel(k){ const d=new Date(k+'-01T12:00:00'); return d.toLocaleDateString('he-IL',{month:'short'})+' '+String(d.getFullYear()).slice(2); }
+function ffTeamDayLabel(ds){ const d=new Date(ds+'T12:00:00'); return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}); }
+async function ffTeamSummary(){
+  const body=document.getElementById('ff_team_body'), load=document.getElementById('ff_team_loading');
+  if(!body) return;
+  if(load){ load.style.display='block'; load.textContent='טוען…'; }
+  body.style.display='none';
+  try{
+    const today=new Date();
+    const isDay=(_ffTeamMode==='day');
+    const fromStr = isDay
+      ? localDateStr(new Date(today.getFullYear(),today.getMonth(),1))
+      : localDateStr(new Date(today.getFullYear(),today.getMonth()-5,1));
+    const keyOf = ds => isDay ? ds : ds.slice(0,7);
+    const skipWknd = ds => { const dow=new Date(ds+'T12:00:00').getDay(); return dow===5||dow===6; };
+    const [salesRows, leadRows] = await Promise.all([
+      supaFetch('daily_stats?select=agent_name,date,total_sales&date=gte.'+fromStr+'&order=date.asc'),
+      supaFetch('daily_incoming_leads?select=date,by_agent,ins&date=gte.'+fromStr+'&order=date.asc')
+    ]);
+    const colSet=new Set(), agentsSet=new Set(), sales={}, close={};
+    (salesRows||[]).forEach(r=>{
+      if(isDay && skipWknd(r.date)) return;
+      const k=keyOf(r.date); colSet.add(k);
+      const a=r.agent_name; if(!a) return; agentsSet.add(a);
+      sales[a]=sales[a]||{}; sales[a][k]=(sales[a][k]||0)+(r.total_sales||0);
+    });
+    (leadRows||[]).forEach(r=>{
+      if(isDay && skipWknd(r.date)) return;
+      const k=keyOf(r.date); colSet.add(k);
+      const ba=r.by_agent||{};
+      for(const [a,v] of Object.entries(ba)){
+        if(!a) continue; agentsSet.add(a);
+        close[a]=close[a]||{}; close[a][k]=close[a][k]||{l:0,c:0};
+        close[a][k].l+=(v.l||0); close[a][k].c+=(v.c||0);
+      }
+    });
+    _ffTeamLeads=[];
+    (leadRows||[]).forEach(r=>{
+      if(isDay && skipWknd(r.date)) return;
+      const L=r.ins && r.ins.list; if(!Array.isArray(L)) return;
+      L.forEach(x=> _ffTeamLeads.push(Object.assign({d:r.date}, x)));
+    });
+    const cols=[...colSet].sort();
+    const colLabel = isDay ? ffTeamDayLabel : ffTeamMonLabel;
+    const totSales=a=>Object.values(sales[a]||{}).reduce((s,x)=>s+x,0);
+    const agentList=[...agentsSet].sort((x,y)=> totSales(y)-totSales(x) || x.localeCompare(y,'he'));
+    const subEl=document.getElementById('ff_team_sub');
+    if(subEl) subEl.textContent=(isDay?'ימי '+today.toLocaleDateString('he-IL',{month:'long'}):'6 חודשים אחרונים')+' · ממקור סייטה';
+
+    const stick='position:sticky;right:0;';
+    // Sales table
+    let sh='<thead><tr style="background:var(--bg2)"><th style="padding:8px 12px;text-align:right;font-size:11px;color:var(--text3);'+stick+'background:var(--bg2);z-index:1;">נציג</th>';
+    cols.forEach(k=> sh+='<th style="padding:8px 10px;text-align:center;font-size:11px;color:var(--text3);">'+colLabel(k)+'</th>');
+    sh+='<th style="padding:8px 10px;text-align:center;font-size:11px;color:var(--blue);font-weight:700;">סה"כ</th></tr></thead><tbody>';
+    const colTotS={}; let grandS=0;
+    agentList.forEach((a,i)=>{
+      const cellBg=i%2?'var(--bg2)':'var(--bg)';
+      let rt=0, row='<tr onclick="ffTeamAgentDrill(\''+encodeURIComponent(a)+'\')" title="לחץ לפילוח לפי מועדון" style="cursor:pointer;border-top:1px solid var(--border);background:'+(i%2?'var(--bg2)':'transparent')+'"><td style="padding:7px 12px;font-weight:600;color:var(--text);'+stick+'background:'+cellBg+';">'+ldEsc(a)+' <span style="color:var(--text3);font-size:11px">›</span></td>';
+      cols.forEach(k=>{ const v=(sales[a]&&sales[a][k])||0; rt+=v; colTotS[k]=(colTotS[k]||0)+v; row+='<td style="padding:7px 10px;text-align:center;color:'+(v?'var(--text)':'var(--text3)')+'">'+(v||'·')+'</td>'; });
+      grandS+=rt;
+      sh+=row+'<td style="padding:7px 10px;text-align:center;font-weight:700;color:var(--blue)">'+rt+'</td></tr>';
+    });
+    sh+='<tr style="border-top:2px solid var(--border);font-weight:800;background:var(--bg)"><td style="padding:8px 12px;'+stick+'background:var(--bg);">סה"כ צוות</td>';
+    cols.forEach(k=> sh+='<td style="padding:8px 10px;text-align:center">'+(colTotS[k]||0)+'</td>');
+    sh+='<td style="padding:8px 10px;text-align:center;color:var(--blue)">'+grandS+'</td></tr></tbody>';
+    const salesEl=document.getElementById('ff_team_sales'); if(salesEl) salesEl.innerHTML=sh;
+
+    // Close-rate table
+    let ch='<thead><tr style="background:var(--bg2)"><th style="padding:8px 12px;text-align:right;font-size:11px;color:var(--text3);'+stick+'background:var(--bg2);z-index:1;">נציג</th>';
+    cols.forEach(k=> ch+='<th style="padding:8px 10px;text-align:center;font-size:11px;color:var(--text3);">'+colLabel(k)+'</th>');
+    ch+='<th style="padding:8px 10px;text-align:center;font-size:11px;color:var(--green-tx);font-weight:700;">ממוצע</th></tr></thead><tbody>';
+    const colTotL={}, colTotC={};
+    agentList.forEach((a,i)=>{
+      const cellBg=i%2?'var(--bg2)':'var(--bg)';
+      let rl=0,rc=0, row='<tr onclick="ffTeamAgentDrill(\''+encodeURIComponent(a)+'\')" title="לחץ לפילוח לפי מועדון" style="cursor:pointer;border-top:1px solid var(--border);background:'+(i%2?'var(--bg2)':'transparent')+'"><td style="padding:7px 12px;font-weight:600;color:var(--text);'+stick+'background:'+cellBg+';">'+ldEsc(a)+' <span style="color:var(--text3);font-size:11px">›</span></td>';
+      cols.forEach(k=>{ const o=(close[a]&&close[a][k])||{l:0,c:0}; rl+=o.l; rc+=o.c; colTotL[k]=(colTotL[k]||0)+o.l; colTotC[k]=(colTotC[k]||0)+o.c; row+='<td style="padding:7px 10px;text-align:center;color:'+(o.l?'var(--text)':'var(--text3)')+'">'+(o.l?ldFmt(ldPct(o.c,o.l)):'·')+'</td>'; });
+      ch+=row+'<td style="padding:7px 10px;text-align:center;font-weight:700;color:var(--green-tx)">'+ldFmt(ldPct(rc,rl))+'</td></tr>';
+    });
+    ch+='<tr style="border-top:2px solid var(--border);font-weight:800;background:var(--bg)"><td style="padding:8px 12px;'+stick+'background:var(--bg);">ממוצע צוות</td>';
+    let gl=0,gc=0;
+    cols.forEach(k=>{ gl+=(colTotL[k]||0); gc+=(colTotC[k]||0); ch+='<td style="padding:8px 10px;text-align:center">'+ldFmt(ldPct(colTotC[k]||0,colTotL[k]||0))+'</td>'; });
+    ch+='<td style="padding:8px 10px;text-align:center;color:var(--green-tx)">'+ldFmt(ldPct(gc,gl))+'</td></tr></tbody>';
+    const closeEl=document.getElementById('ff_team_close'); if(closeEl) closeEl.innerHTML=ch;
+
+    if(load) load.style.display='none';
+    body.style.display='block';
+  }catch(e){
+    if(load){ load.style.display='block'; load.textContent='שגיאה בטעינת סיכום הצוות'; }
+    console.error('ffTeamSummary error', e);
+  }
+}
+function ffTeamAgentDrill(enc){
+  const a=decodeURIComponent(enc);
+  const byClub={};
+  (_ffTeamLeads||[]).forEach(x=>{
+    if((x.a||'')!==a) return;
+    if(x.x) return;
+    const k=x.k||'לא צוין';
+    byClub[k]=byClub[k]||{l:0,c:0};
+    byClub[k].l++; if(ldIsC(x)) byClub[k].c++;
+  });
+  let list=Object.entries(byClub).map(([n,v])=>({n,l:v.l,c:v.c,p:ldPct(v.c,v.l)}));
+  list.sort((x,y)=> ((x.n==='לא צוין')-(y.n==='לא צוין')) || y.l-x.l);
+  const tl=list.reduce((s,x)=>s+x.l,0), tc=list.reduce((s,x)=>s+x.c,0);
+  const periodTxt=(_ffTeamMode==='day'?'החודש הנוכחי':'6 חודשים אחרונים');
+  let m=document.getElementById('ffDrillModal');
+  if(!m){
+    m=document.createElement('div'); m.id='ffDrillModal'; m.className='ld-modal';
+    m.innerHTML='<div class="ld-modal-box"><div class="ld-modal-head"><div><div class="ld-modal-title"></div><div class="ld-modal-sub"></div></div><button class="ld-x" onclick="ffDrillClose()">✕</button></div><div class="ld-modal-body"></div></div>';
+    m.addEventListener('click', e=>{ if(e.target===m) ffDrillClose(); });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') ffDrillClose(); });
+    document.body.appendChild(m);
+  }
+  m.querySelector('.ld-modal-title').textContent='פילוח לידים לפי מועדון — '+a;
+  m.querySelector('.ld-modal-sub').textContent=periodTxt+' · '+tl+' לידים · '+tc+' נסגרו · '+ldFmt(ldPct(tc,tl))+' סגירה';
+  m.querySelector('.ld-modal-body').innerHTML = list.length
+    ? '<table><thead><tr><th>מועדון / חברה</th><th>הגיעו</th><th>נסגרו</th><th>אחוז סגירה</th></tr></thead><tbody>'
+      + list.map(x=>'<tr><td>'+ldEsc(x.n)+'</td><td>'+x.l+'</td><td>'+x.c+'</td><td><span class="ld-pct">'+ldFmt(x.p)+'</span></td></tr>').join('')
+      + '<tr style="font-weight:800;border-top:2px solid var(--border)"><td>סה"כ</td><td>'+tl+'</td><td>'+tc+'</td><td>'+ldFmt(ldPct(tc,tl))+'</td></tr>'
+      + '</tbody></table>'
+    : '<div class="ld-note" style="padding:20px">אין רשימת לידים מפורטת לנציג הזה בתקופה הנבחרת. היא תופיע אחרי שסייטה תסנכרן את רשימת הלידים.</div>';
+  m.style.display='flex';
+}
+function ffDrillClose(){ const m=document.getElementById('ffDrillModal'); if(m) m.style.display='none'; }
 
 /* ── MOTIVATION MESSAGES ── */
 const MOTIVATION_MSGS = {
