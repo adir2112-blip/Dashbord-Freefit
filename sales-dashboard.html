@@ -934,10 +934,10 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <div id="ff_team_body" style="display:none;">
       <div style="padding:1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);">כמות מכירות לפי נציג</div>
       <div style="overflow-x:auto;"><table id="ff_team_sales" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
-      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה לפי נציג</div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה — צוות (רשמי) ולפי נציג</div>
       <div style="overflow-x:auto;"><table id="ff_team_close" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
-      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">מגמת אחוז סגירה לפי נציג</div>
-      <div style="padding:0 1rem 1.1rem;position:relative;width:100%;height:300px"><canvas id="ff_team_close_chart" role="img" aria-label="גרף מגמה שנתית של אחוז סגירה לפי נציג">מגמת אחוז סגירה לפי נציג</canvas></div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">מגמת אחוז סגירה — צוות</div>
+      <div style="padding:0 1rem 1.1rem;position:relative;width:100%;height:300px"><canvas id="ff_team_close_chart" role="img" aria-label="גרף מגמה שנתית של אחוז סגירה לפי נציג">מגמת אחוז סגירה — צוות</canvas></div>
     </div>
   </div>
 
@@ -1822,10 +1822,10 @@ h1,h2,h3,.db-title,.db-brand,.card-title,.kpi-num,.nav-brand-text,.admin-header 
     <div id="ff_team_body" style="display:none;">
       <div style="padding:1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);">כמות מכירות לפי נציג</div>
       <div style="overflow-x:auto;"><table id="ff_team_sales" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
-      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה לפי נציג</div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">אחוז סגירה — צוות (רשמי) ולפי נציג</div>
       <div style="overflow-x:auto;"><table id="ff_team_close" style="width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;"></table></div>
-      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">מגמת אחוז סגירה לפי נציג</div>
-      <div style="padding:0 1rem 1.1rem;position:relative;width:100%;height:300px"><canvas id="ff_team_close_chart" role="img" aria-label="גרף מגמה שנתית של אחוז סגירה לפי נציג">מגמת אחוז סגירה לפי נציג</canvas></div>
+      <div style="padding:1.1rem 1.25rem .35rem;font-size:13px;font-weight:700;color:var(--text2);border-top:1px solid var(--border);">מגמת אחוז סגירה — צוות</div>
+      <div style="padding:0 1rem 1.1rem;position:relative;width:100%;height:300px"><canvas id="ff_team_close_chart" role="img" aria-label="גרף מגמה שנתית של אחוז סגירה לפי נציג">מגמת אחוז סגירה — צוות</canvas></div>
     </div>
   </div>
 
@@ -4878,6 +4878,16 @@ function ffTeamSetMode(m){
 }
 function ffTeamMonLabel(k){ const d=new Date(k+'-01T12:00:00'); return d.toLocaleDateString('he-IL',{month:'short'})+' '+String(d.getFullYear()).slice(2); }
 function ffTeamDayLabel(ds){ const d=new Date(ds+'T12:00:00'); return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}); }
+/* אחוז סגירה חודשי רשמי של הצוות — מהדוח הרשמי של סייטה (2026). לידים/נסגרו לכל חודש. */
+const OFFICIAL_CLOSE_2026 = {
+  '2026-01':{l:262,c:186},'2026-02':{l:228,c:163},'2026-03':{l:168,c:107},
+  '2026-04':{l:187,c:129},'2026-05':{l:264,c:146},'2026-06':{l:324,c:237},
+  '2026-07':{l:419,c:278},'2026-08':{l:419,c:278},'2026-09':{l:384,c:241},
+  '2026-10':{l:413,c:268},'2026-11':{l:495,c:305},'2026-12':{l:409,c:261}
+};
+const FF_PERAGENT_FROM = '2026-12'; // פילוח אחוז-סגירה לפי נציג אמין רק מחודש זה (קודם — הסייטה לא שומרת תמונת-מצב)
+function ffOffClose(k){ return OFFICIAL_CLOSE_2026[k] || null; }
+
 async function ffTeamSummary(){
   const body=document.getElementById('ff_team_body'), load=document.getElementById('ff_team_loading');
   if(!body) return;
@@ -4951,21 +4961,36 @@ async function ffTeamSummary(){
     agentList.forEach((a,i)=>{
       const cellBg=i%2?'var(--bg2)':'var(--bg)';
       let rl=0,rc=0, row='<tr onclick="ffTeamAgentDrill(\''+encodeURIComponent(a)+'\')" title="לחץ לפילוח לפי מועדון" style="cursor:pointer;border-top:1px solid var(--border);background:'+(i%2?'var(--bg2)':'transparent')+'"><td style="padding:7px 12px;font-weight:600;color:var(--text);'+stick+'background:'+cellBg+';">'+ldEsc(a)+' <span style="color:var(--text3);font-size:11px">›</span></td>';
-      cols.forEach(k=>{ const o=(close[a]&&close[a][k])||{l:0,c:0}; rl+=o.l; rc+=o.c; colTotL[k]=(colTotL[k]||0)+o.l; colTotC[k]=(colTotC[k]||0)+o.c; row+='<td style="padding:7px 10px;text-align:center;color:'+(o.l?'var(--text)':'var(--text3)')+'">'+(o.l?ldFmt(ldPct(o.c,o.l)):'·')+'</td>'; });
-      ch+=row+'<td style="padding:7px 10px;text-align:center;font-weight:700;color:var(--green-tx)">'+ldFmt(ldPct(rc,rl))+'</td></tr>';
+      cols.forEach(k=>{
+        const o=(close[a]&&close[a][k])||{l:0,c:0};
+        colTotL[k]=(colTotL[k]||0)+o.l; colTotC[k]=(colTotC[k]||0)+o.c;
+        const hid = !isDay && k < FF_PERAGENT_FROM;   // אחוז לפי נציג לא אמין לחודשים ישנים
+        if(hid){ row+='<td style="padding:7px 10px;text-align:center;color:var(--text3)">—</td>'; }
+        else { rl+=o.l; rc+=o.c; row+='<td style="padding:7px 10px;text-align:center;color:'+(o.l?'var(--text)':'var(--text3)')+'">'+(o.l?ldFmt(ldPct(o.c,o.l)):'·')+'</td>'; }
+      });
+      ch+=row+'<td style="padding:7px 10px;text-align:center;font-weight:700;color:var(--green-tx)">'+(rl?ldFmt(ldPct(rc,rl)):'—')+'</td></tr>';
     });
-    ch+='<tr style="border-top:2px solid var(--border);font-weight:800;background:var(--bg)"><td style="padding:8px 12px;'+stick+'background:var(--bg);">ממוצע צוות</td>';
+    ch+='<tr style="border-top:2px solid var(--border);font-weight:800;background:var(--bg)"><td style="padding:8px 12px;'+stick+'background:var(--bg);">ממוצע צוות <span style="font-size:10px;font-weight:600;color:var(--text3)">(רשמי)</span></td>';
     let gl=0,gc=0;
-    cols.forEach(k=>{ gl+=(colTotL[k]||0); gc+=(colTotC[k]||0); ch+='<td style="padding:8px 10px;text-align:center">'+ldFmt(ldPct(colTotC[k]||0,colTotL[k]||0))+'</td>'; });
-    ch+='<td style="padding:8px 10px;text-align:center;color:var(--green-tx)">'+ldFmt(ldPct(gc,gl))+'</td></tr></tbody>';
+    cols.forEach(k=>{
+      const off = !isDay && ffOffClose(k);
+      const src = off || {l:(colTotL[k]||0), c:(colTotC[k]||0)};
+      gl+=src.l; gc+=src.c;
+      ch+='<td style="padding:8px 10px;text-align:center">'+(src.l?ldFmt(ldPct(src.c,src.l)):'·')+'</td>';
+    });
+    ch+='<td style="padding:8px 10px;text-align:center;color:var(--green-tx)">'+(gl?ldFmt(ldPct(gc,gl)):'—')+'</td></tr></tbody>';
     const closeEl=document.getElementById('ff_team_close'); if(closeEl) closeEl.innerHTML=ch;
+    if(closeEl && !document.getElementById('ff_team_close_note')){
+      closeEl.insertAdjacentHTML('afterend','<div id="ff_team_close_note" style="font-size:11px;color:var(--text3);margin:8px 2px 0;padding:7px 11px;background:var(--bg2);border-radius:9px;line-height:1.5">ℹ️ שורת <b>ממוצע צוות</b> מוצגת מהדוח הרשמי של סייטה. אחוז סגירה <b>לפי נציג</b> זמין מדצמבר 2026 ואילך; לחודשים קודמים הסייטה לא שומרת תמונת-מצב פר-נציג (ולכן —).</div>');
+    }
 
     if(load) load.style.display='none';
     body.style.display='block';
-    ffTeamRenderCloseChart(agentList, cols, close, colLabel);
+    ffTeamRenderCloseChart(cols, colTotL, colTotC, colLabel, isDay);
+    const teamRow = ['ממוצע צוות (רשמי)', ...cols.map(k=>{ const off=!isDay&&ffOffClose(k); const src=off||{l:(colTotL[k]||0),c:(colTotC[k]||0)}; return src.l?ldFmt(ldPct(src.c,src.l)):''; }), (function(){let gl=0,gc=0;cols.forEach(k=>{const off=!isDay&&ffOffClose(k);const src=off||{l:(colTotL[k]||0),c:(colTotC[k]||0)};gl+=src.l;gc+=src.c;});return gl?ldFmt(ldPct(gc,gl)):'';})()];
     _ffExp['teamStats'] = { file: 'סטטיסטיקה-צוות', title: 'סיכום צוות', tables: [
       { name: 'כמות מכירות', headers: ['נציג', ...cols.map(colLabel), 'סה"כ'], rows: agentList.map(a => [a, ...cols.map(k => (sales[a] && sales[a][k]) || 0), totSales(a)]) },
-      { name: 'אחוז סגירה', headers: ['נציג', ...cols.map(colLabel), 'ממוצע'], rows: agentList.map(a => { let rl = 0, rc = 0; const cells = cols.map(k => { const o = (close[a] && close[a][k]) || { l: 0, c: 0 }; rl += o.l; rc += o.c; return o.l ? ldFmt(ldPct(o.c, o.l)) : ''; }); return [a, ...cells, ldFmt(ldPct(rc, rl))]; }) }
+      { name: 'אחוז סגירה', headers: ['נציג', ...cols.map(colLabel), 'ממוצע'], rows: [...agentList.map(a => { let rl = 0, rc = 0; const cells = cols.map(k => { const hid=!isDay&&k<FF_PERAGENT_FROM; const o = (close[a] && close[a][k]) || { l: 0, c: 0 }; if(hid) return '—'; rl += o.l; rc += o.c; return o.l ? ldFmt(ldPct(o.c, o.l)) : ''; }); return [a, ...cells, rl?ldFmt(ldPct(rc, rl)):'—']; }), teamRow] }
     ] };
     ffEnsureExportBtns(document.querySelector('#ff_team_card > div'), 'teamStats');
   }catch(e){
@@ -4975,16 +5000,17 @@ async function ffTeamSummary(){
 }
 let _ffTeamCloseInst=null;
 const FF_TEAM_COLORS=['#2f6bff','#1D9E75','#BA7517','#7F77DD','#E0567F','#17A2B8','#E8883A','#9B59B6','#2ECC71','#E74C3C'];
-function ffTeamRenderCloseChart(agentList, cols, close, colLabel){
+function ffTeamRenderCloseChart(cols, colTotL, colTotC, colLabel, isDay){
   const cv=document.getElementById('ff_team_close_chart'); if(!cv || typeof Chart==='undefined') return;
   const labels=cols.map(colLabel);
-  const datasets=agentList.map((a,i)=>({
-    label:a,
-    data:cols.map(k=>{ const o=(close[a]&&close[a][k])||null; return o&&o.l ? ldPct(o.c,o.l) : null; }),
-    borderColor:FF_TEAM_COLORS[i%FF_TEAM_COLORS.length],
-    backgroundColor:FF_TEAM_COLORS[i%FF_TEAM_COLORS.length],
-    borderWidth:2, tension:.3, pointRadius:3, spanGaps:true, datalabels:{display:false}
-  })).filter(ds=>ds.data.some(v=>v!==null));
+  const data=cols.map(k=>{ const off=!isDay&&ffOffClose(k); const src=off||{l:(colTotL[k]||0),c:(colTotC[k]||0)}; return src.l ? ldPct(src.c,src.l) : null; });
+  const datasets=[{
+    label:'אחוז סגירה צוות'+(isDay?'':' (רשמי)'),
+    data,
+    borderColor:'#1D9E75', backgroundColor:'rgba(29,158,117,.12)',
+    borderWidth:2.5, tension:.3, pointRadius:3, fill:true, spanGaps:true,
+    datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]!=null, anchor:'end', align:'top', color:'#1D9E75', font:{size:10,weight:'bold'}, formatter:v=>v==null?'':v+'%'}
+  }];
   const isDk=matchMedia('(prefers-color-scheme:dark)').matches;
   const gc=isDk?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)';
   const tc=isDk?'#888780':'#73726c';
@@ -4996,7 +5022,7 @@ function ffTeamRenderCloseChart(agentList, cols, close, colLabel){
       plugins:{
         legend:{display:true,rtl:true,position:'bottom',labels:{color:tc,font:{size:11},boxWidth:10,usePointStyle:true}},
         tooltip:{rtl:true,callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.parsed.y==null?'—':ctx.parsed.y+'%')}},
-        datalabels:{display:false}
+        datalabels:{display:true}
       },
       scales:{
         x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},
