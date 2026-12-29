@@ -10,6 +10,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Heebo:wght@400;500;600;700;800&display=swap">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -3808,6 +3810,9 @@ async function loadLeadsPage(monthOffset) {
     },
   });
 
+  _ffExp['leadsDaily'] = { file: 'לידים-יומי', title: 'לידים לפי יום', tables: [{ name: 'לידים לפי יום', headers: ['תאריך', 'לידים שנכנסו', 'נסגרו', 'אחוז סגירה'], rows: days.map((d, i) => [d, L[i], C[i], R[i] == null ? '' : R[i] + '%']) }] };
+  ffEnsureExportBtns(page.querySelector('.ld-chart-head'), 'leadsDaily');
+
   // Months before the first locked month were recalculated from Seyata's current state (24.12.2026)
   const ldNote = page.querySelector('.ld-lock-note');
   const mKey = localDateStr(ms).slice(0, 7);
@@ -4186,6 +4191,8 @@ function rnRenderYearChart() {
   const isDk = matchMedia('(prefers-color-scheme:dark)').matches;
   const gc = isDk ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)';
   const tc = isDk ? '#888780' : '#73726c';
+  _ffExp['renewYear'] = { file: 'חידושים-שנתי', title: 'מגמת חידושים שנתית', tables: [{ name: 'חידושים לפי חודש', headers: ['חודש', 'כמות חידושים', 'כמות סגירות', 'אחוז חידוש'], rows: bs.map((b, i) => [labels[i], relData[i], cloData[i], pctData[i] == null ? '' : pctData[i] + '%']) }] };
+  ffEnsureExportBtns(cv.closest('.card'), 'renewYear');
   if (rnYearInst) { rnYearInst.destroy(); rnYearInst = null; }
   rnYearInst = new Chart(cv, {
     type: 'bar',
@@ -4956,6 +4963,11 @@ async function ffTeamSummary(){
     if(load) load.style.display='none';
     body.style.display='block';
     ffTeamRenderCloseChart(agentList, cols, close, colLabel);
+    _ffExp['teamStats'] = { file: 'סטטיסטיקה-צוות', title: 'סיכום צוות', tables: [
+      { name: 'כמות מכירות', headers: ['נציג', ...cols.map(colLabel), 'סה"כ'], rows: agentList.map(a => [a, ...cols.map(k => (sales[a] && sales[a][k]) || 0), totSales(a)]) },
+      { name: 'אחוז סגירה', headers: ['נציג', ...cols.map(colLabel), 'ממוצע'], rows: agentList.map(a => { let rl = 0, rc = 0; const cells = cols.map(k => { const o = (close[a] && close[a][k]) || { l: 0, c: 0 }; rl += o.l; rc += o.c; return o.l ? ldFmt(ldPct(o.c, o.l)) : ''; }); return [a, ...cells, ldFmt(ldPct(rc, rl))]; }) }
+    ] };
+    ffEnsureExportBtns(document.querySelector('#ff_team_card > div'), 'teamStats');
   }catch(e){
     if(load){ load.style.display='block'; load.textContent='שגיאה בטעינת סיכום הצוות'; }
     console.error('ffTeamSummary error', e);
@@ -5026,6 +5038,46 @@ function ffTeamAgentDrill(enc){
   m.style.display='flex';
 }
 function ffDrillClose(){ const m=document.getElementById('ffDrillModal'); if(m) m.style.display='none'; }
+
+/* ── EXPORT TO EXCEL / POWERPOINT (per-chart data tables) ── */
+const _ffExp = {};
+const FF_EXP_BTN = 'font-size:11px;font-weight:700;border:none;border-radius:7px;padding:4px 10px;cursor:pointer;color:#fff;';
+function ffEnsureExportBtns(anchorEl, key) {
+  if (!anchorEl || anchorEl.querySelector(':scope > .ff-exp-bar')) return;
+  const bar = document.createElement('div');
+  bar.className = 'ff-exp-bar';
+  bar.style.cssText = 'display:flex;gap:6px;align-items:center;margin-inline-start:auto;';
+  bar.innerHTML = '<button title="הורד לאקסל (ניתן לעריכה)" onclick="ffDoExport(\'' + key + '\',\'xlsx\')" style="' + FF_EXP_BTN + 'background:#1D6F42">⬇ Excel</button>'
+    + '<button title="הורד לפאוורפוינט (טבלה ניתנת לעריכה)" onclick="ffDoExport(\'' + key + '\',\'pptx\')" style="' + FF_EXP_BTN + 'background:#C43E1C">⬇ PPT</button>';
+  anchorEl.appendChild(bar);
+}
+function ffDoExport(key, kind) {
+  const m = _ffExp[key];
+  if (!m || !m.tables || !m.tables.length) { alert('אין נתונים לייצוא'); return; }
+  const fname = (m.file || 'export') + '-' + localDateStr(new Date());
+  try {
+    if (kind === 'xlsx') {
+      if (typeof XLSX === 'undefined') { alert('ספריית אקסל עדיין נטענת — נסה שוב בעוד רגע'); return; }
+      const wb = XLSX.utils.book_new();
+      m.tables.forEach((t, i) => {
+        const ws = XLSX.utils.aoa_to_sheet([t.headers, ...t.rows]);
+        XLSX.utils.book_append_sheet(wb, ws, String(t.name || ('גיליון' + (i + 1))).slice(0, 31));
+      });
+      XLSX.writeFile(wb, fname + '.xlsx');
+    } else {
+      if (typeof PptxGenJS === 'undefined') { alert('ספריית פאוורפוינט עדיין נטענת — נסה שוב בעוד רגע'); return; }
+      const p = new PptxGenJS();
+      m.tables.forEach(t => {
+        const s = p.addSlide();
+        s.addText(String(t.name || m.title || ''), { x: 0.3, y: 0.25, w: 9.4, h: 0.5, fontSize: 18, bold: true, align: 'right' });
+        const head = t.headers.map(h => ({ text: String(h), options: { bold: true, color: 'FFFFFF', fill: '2F6BFF', align: 'center' } }));
+        const body = t.rows.map(r => r.map((c, i) => ({ text: String(c), options: { align: i === 0 ? 'right' : 'center' } })));
+        s.addTable([head, ...body], { x: 0.3, y: 0.9, w: 9.4, fontSize: 10, border: { type: 'solid', color: 'DDDDDD', pt: 0.5 }, valign: 'middle', autoPage: true });
+      });
+      p.writeFile({ fileName: fname + '.pptx' });
+    }
+  } catch (e) { console.error('export', e); alert('שגיאה בייצוא: ' + (e.message || e)); }
+}
 
 /* ── MOTIVATION MESSAGES ── */
 const MOTIVATION_MSGS = {
